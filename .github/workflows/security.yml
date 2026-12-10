@@ -38,12 +38,18 @@ jobs:
       - name: Frontend dependency advisories
         working-directory: frontend
         run: npm audit --audit-level=high
+      - name: Install pinned Playwright and matching Chromium
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm audit --audit-level=high
       - name: Browser end-to-end tests with isolated data
         run: |
           node --test tests/e2e/readiness.test.mjs
           node tests/e2e/browser.mjs
-      - name: Preserve isolated browser failure evidence
-        if: failure()
+      - name: Preserve Playwright report and browser evidence
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: browser-failure-evidence

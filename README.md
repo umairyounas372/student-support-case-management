@@ -99,7 +99,19 @@ From the project root, after building the frontend:
 node tests/e2e/browser.mjs
 ```
 
-Browser tests create only disposable synthetic databases and a temporary browser profile, use a loopback test server, and require installed Chrome/Edge plus Node 24 or later. They do not use normal application credentials or records. E2E_BROWSER can select an installed Chromium executable; E2E_PYTHON can select the project Python interpreter.
+Browser tests use Playwright-managed Chromium, disposable synthetic databases and a random loopback test server. They do not use normal application credentials or records. Install the isolated test package and its matching browser before running the compatibility entrypoint above:
+
+```powershell
+Push-Location tests/e2e
+npm ci
+npx playwright install chromium
+npm test
+Pop-Location
+```
+
+CI uses `npx playwright install --with-deps chromium` for the matching Linux browser dependencies. E2E_PYTHON may select the project Python interpreter. The old E2E_BROWSER/raw-CDP runner is no longer used. Reports and failure traces are under test-results/e2e; production certificate validation remains enabled.
+
+The browser test command automatically rebuilds frontend/dist before starting the isolated server. This prevents an old compiled bundle from being tested after source changes. Both npm test in tests/e2e and the root browser.mjs compatibility command use this build guard.
 
 Optional online review requires backend/requirements-security.txt and reachable advisory services:
 

@@ -62,7 +62,13 @@
       "tests/e2e/browser.mjs",
       ".github/workflows/security.yml",
       "scripts/security-milestones.json",
-      "scripts/Apply-SecurityMilestone.ps1"
+      "scripts/Apply-SecurityMilestone.ps1",
+      "tests/e2e/readiness.mjs",
+      "tests/e2e/readiness.test.mjs",
+      "tests/e2e/package.json",
+      "tests/e2e/package-lock.json",
+      "tests/e2e/playwright.config.mjs",
+      "tests/e2e/support.spec.mjs"
     ]
   },
   "4": {
