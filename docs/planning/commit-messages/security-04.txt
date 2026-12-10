@@ -1,0 +1,7 @@
+Document PDF security coverage, evidence and residual risks
+
+- Map both assessment PDFs and all STRIDE categories to implemented controls, tests and explicit limitations.
+- Document maintenance, recovery, key activation, external audit checkpoints and future hosting acceptance.
+- Record 113 passing backend tests, 94 percent statement coverage, frontend checks and blocked browser/advisory tools.
+- Update requirements, architecture, schema, traceability, planning, evaluation, setup paths, repository URL and AI disclosure.
+- Provide milestone-specific staging commands without assessment PDFs or private data.

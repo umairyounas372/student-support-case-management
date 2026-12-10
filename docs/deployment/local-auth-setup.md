@@ -1,11 +1,11 @@
 # Local authentication setup
 
-Run PowerShell from D:\Assignment. Use synthetic account details only. Dependencies are already installed in .venv and frontend/node_modules; a fresh machine must install backend/requirements.txt and run npm ci in frontend first.
+Run PowerShell from D:\Umair\Student Support Case Management System. Use synthetic account details only. Dependencies are already installed in .venv and frontend/node_modules; a fresh machine must install backend/requirements.txt and run npm ci in frontend first.
 
 ## Initialise and provision
 
 ```powershell
-cd D:\Assignment\backend
+cd "D:\Umair\Student Support Case Management System\backend"
 ..\.venv\Scripts\python.exe -m flask --app wsgi init-db
 ..\.venv\Scripts\python.exe -m flask --app wsgi create-user --login support.admin --name "Demo Administrator" --role admin
 ```
@@ -26,14 +26,14 @@ Temporary accounts must replace their password through the UI and sign in again.
 Backend terminal:
 
 ```powershell
-cd D:\Assignment\backend
+cd "D:\Umair\Student Support Case Management System\backend"
 ..\.venv\Scripts\python.exe -m flask --app wsgi run --host 127.0.0.1 --port 5000
 ```
 
 Frontend terminal:
 
 ```powershell
-cd D:\Assignment\frontend
+cd "D:\Umair\Student Support Case Management System\frontend"
 npm run dev
 ```
 
@@ -54,7 +54,7 @@ Open the URL Vite prints, normally http://localhost:5173. An already running Vit
 ## Verify
 
 ```powershell
-cd D:\Assignment\backend
+cd "D:\Umair\Student Support Case Management System\backend"
 ..\.venv\Scripts\python.exe -m pytest -q
 cd ..\frontend
 npm run lint

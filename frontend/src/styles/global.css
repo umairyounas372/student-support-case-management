@@ -319,3 +319,8 @@ select:focus-visible, textarea:focus-visible {
 .settings-grid > .card { padding: 24px; }
 .settings-grid fieldset { margin: 20px 0; border: 1px solid #dce5df; border-radius: 8px; padding: 16px; }
 @media (max-width: 800px) { .settings-grid { grid-template-columns: 1fr; } .profile-trigger { max-width: 220px; overflow-wrap: anywhere; } }
+@media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; gap: 16px; padding: 20px; }
+  .profile-menu { margin-left: auto; }
+  .case-layout > *, .settings-grid > * { min-width: 0; }
+}

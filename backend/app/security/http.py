@@ -4,6 +4,7 @@ from flask import current_app, jsonify
 from flask_wtf.csrf import CSRFError
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
+from limits.errors import StorageError
 
 from ..extensions import db
 from ..modules.auth.validation import InputError
@@ -11,6 +12,11 @@ from .encryption import ProtectedDataError
 
 
 def register_http(app):
+    @app.errorhandler(StorageError)
+    def rate_limit_storage_error(error):
+        current_app.logger.error("Rate-limit storage unavailable; request refused.")
+        return jsonify(error="Service unavailable. Please try again later."), 503
+
     @app.errorhandler(InputError)
     def invalid_input(error):
         db.session.rollback()
@@ -50,7 +56,14 @@ def register_http(app):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
-        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+            "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
+            "base-uri 'none'; form-action 'self'; object-src 'none'"
+            if response.mimetype == "text/html" else "default-src 'none'; frame-ancestors 'none'"
+        )
         if app.config["PRODUCTION"]:
             response.headers["Strict-Transport-Security"] = "max-age=31536000"
         return response

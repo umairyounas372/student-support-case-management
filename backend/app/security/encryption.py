@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from flask import current_app
 from sqlalchemy.engine import make_url
 
@@ -15,7 +15,16 @@ class ProtectedDataError(Exception):
 
 
 def configure_encryption(app):
+    ring = app.config.get("CASE_ENCRYPTION_KEYS")
     key = app.config.get("CASE_ENCRYPTION_KEY")
+    if ring and key:
+        raise RuntimeError("Configure CASE_ENCRYPTION_KEYS or CASE_ENCRYPTION_KEY, not both.")
+    if ring:
+        try:
+            app.extensions["case_cipher"] = make_cipher(ring)
+        except (ValueError, TypeError) as error:
+            raise RuntimeError("Invalid CASE_ENCRYPTION_KEYS configuration.") from error
+        return
     if not key:
         if app.config["PRODUCTION"]:
             raise RuntimeError("Production requires CASE_ENCRYPTION_KEY.")
@@ -39,7 +48,7 @@ def configure_encryption(app):
                 pass
         key = path.read_bytes().strip()
     try:
-        app.extensions["case_cipher"] = Fernet(key)
+        app.extensions["case_cipher"] = make_cipher(key)
     except (ValueError, TypeError) as error:
         raise RuntimeError("Invalid CASE_ENCRYPTION_KEY configuration.") from error
 
@@ -49,11 +58,32 @@ def encrypt_text(record_id, field, text):
     return current_app.extensions["case_cipher"].encrypt(envelope.encode()).decode()
 
 
-def decrypt_text(record_id, field, token):
+def key_values(keys):
+    if isinstance(keys, bytes):
+        keys = keys.decode("ascii")
+    if isinstance(keys, str):
+        keys = keys.replace(",", " ").split()
+    if not isinstance(keys, (list, tuple)) or not 1 <= len(keys) <= 10:
+        raise ValueError("Supply between one and ten Fernet keys.")
+    if len(set(keys)) != len(keys):
+        raise ValueError("Duplicate encryption keys.")
+    return keys
+
+
+def make_cipher(keys):
+    """First key encrypts; older keys are decryption-only until offline rotation."""
+    return MultiFernet([Fernet(key) for key in key_values(keys)])
+
+
+def decrypt_envelope(cipher, record_id, field, token):
     try:
-        envelope = json.loads(current_app.extensions["case_cipher"].decrypt(token.encode()))
+        envelope = json.loads(cipher.decrypt(token.encode()))
         if envelope["record"] != record_id or envelope["field"] != field or not isinstance(envelope["text"], str):
             raise ProtectedDataError()
         return envelope["text"]
     except (InvalidToken, KeyError, ValueError, TypeError, UnicodeError) as error:
         raise ProtectedDataError() from error
+
+
+def decrypt_text(record_id, field, token):
+    return decrypt_envelope(current_app.extensions["case_cipher"], record_id, field, token)

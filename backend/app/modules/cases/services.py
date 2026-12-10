@@ -107,6 +107,10 @@ def assign(case, payload):
 
 def set_status(case, payload):
     fields(payload, ("status", "version"))
+    # Check a request that already arrived stale before evaluating its transition.
+    # The conditional UPDATE still protects the race after this read.
+    if version(payload["version"]) != case.version:
+        raise Conflict("This case changed. Reload it before trying again.")
     target = payload["status"]
     if target not in TRANSITIONS[case.status]:
         raise InputError("Invalid case status transition.")

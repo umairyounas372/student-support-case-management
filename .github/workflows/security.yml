@@ -1,0 +1,42 @@
+name: Security and regression checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend and security tooling
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r backend/requirements.txt -r backend/requirements-security.txt
+      - name: Backend tests and coverage
+        working-directory: backend
+        run: ../.venv/bin/python -m pytest --cov=app --cov-report=term-missing --cov-report=xml
+      - name: Frontend lint and build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+      - name: Offline source guardrails
+        run: .venv/bin/python scripts/security_checks.py
+      - name: Python dependency advisories
+        run: .venv/bin/python -m pip_audit -r backend/requirements.txt
+      - name: Python static security analysis
+        run: .venv/bin/python -m bandit -r backend/app -ll
+      - name: Frontend dependency advisories
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: Browser end-to-end tests with isolated data
+        run: node tests/e2e/browser.mjs

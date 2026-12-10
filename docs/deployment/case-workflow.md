@@ -7,12 +7,12 @@
 The current setup command adds the case schema without deleting existing identity accounts:
 
 ```powershell
-cd D:\Assignment\backend
+cd "D:\Umair\Student Support Case Management System\backend"
 ..\.venv\Scripts\python.exe -m flask --app wsgi init-db
 ..\.venv\Scripts\python.exe -m flask --app wsgi run --host 127.0.0.1 --port 5000
 ```
 
-In another terminal run `npm run dev` from D:\Assignment\frontend. Restart an older Flask process so it loads the new routes. Use the Vite URL in the browser. Create a student, staff member and administrator using the hidden-password CLI if not already provisioned; do not reuse a production password.
+In another terminal run `npm run dev` from D:\Umair\Student Support Case Management System\frontend. Restart an older Flask process so it loads the new routes. Use the Vite URL in the browser. Create a student, staff member and administrator using the hidden-password CLI if not already provisioned; do not reuse a production password.
 
 ## Demonstrate the workflow
 

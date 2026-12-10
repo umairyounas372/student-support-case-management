@@ -1,0 +1,102 @@
+{
+  "1": {
+    "title": "Add encrypted recovery, key rotation and audit checkpoints",
+    "details": [
+      "Support a primary-first MultiFernet ring while retaining single-key compatibility.",
+      "Add authenticated matched-store backups, verified restore to new directories and restored-session revocation.",
+      "Rotate descriptions, messages and notes atomically with rollback on failure.",
+      "Add encrypted audit checkpoints that detect alteration/deletion of previously recorded history.",
+      "Add synthetic recovery, key-ring and audit-integrity regression tests; exclude private security artefacts from Git."
+    ],
+    "files": [
+      ".gitignore",
+      "backend/app/config/__init__.py",
+      "backend/app/security/encryption.py",
+      "backend/app/security/recovery.py",
+      "backend/app/security/audit_integrity.py",
+      "backend/tests/unit/test_keyring.py",
+      "backend/tests/unit/test_encryption_setup.py",
+      "backend/tests/integration/test_recovery.py",
+      "backend/tests/integration/test_audit_integrity.py",
+      "scripts/security_ops.py"
+    ]
+  },
+  "2": {
+    "title": "Harden transport, static serving and production configuration",
+    "details": [
+      "Add trusted-host/body/form limits, HTTPS and maintenance gates, and explicit single-proxy trust.",
+      "Serve compiled frontend assets with restrictive CSP and consistent security headers; reject arbitrary/private paths.",
+      "Require existing production stores, safe secrets, secure cookies and available shared Redis; refuse insecure remote Redis and safe-fail on storage outages.",
+      "Add localhost/future-production Caddy and Redis templates plus an explicit Windows instance ACL helper.",
+      "Add CSRF, oversize, host, transport, cookie, storage-failure and static-path tests; improve narrow-header layout.",
+      "Real TLS, Redis and host ACL deployment remain unperformed."
+    ],
+    "files": [
+      "backend/app/__init__.py",
+      "backend/app/security/deployment.py",
+      "backend/app/security/http.py",
+      "backend/requirements-production.txt",
+      "backend/tests/integration/test_security_hardening.py",
+      "deployment/Caddyfile.local",
+      "deployment/Caddyfile.production",
+      "deployment/redis.conf",
+      "scripts/Protect-Instance.ps1",
+      "frontend/src/styles/global.css"
+    ]
+  },
+  "3": {
+    "title": "Add concurrent security tests and repeatable verification tooling",
+    "details": [
+      "Return a conflict for already-stale status requests before transition validation while retaining the conditional write guard.",
+      "Exercise two simultaneous requests and assert one successful mutation and one conflict.",
+      "Add an isolated browser workflow runner with disposable SQLite data and a temporary Chromium profile.",
+      "Add offline source guardrails, optional pip-audit/Bandit/npm audit checks and GitHub Actions verification.",
+      "Browser startup and external advisory scans are blocked locally; no remote CI success is claimed."
+    ],
+    "files": [
+      "backend/app/modules/cases/services.py",
+      "backend/tests/integration/test_concurrent_updates.py",
+      "backend/requirements-security.txt",
+      "scripts/security_checks.py",
+      "tests/e2e/server.py",
+      "tests/e2e/browser.mjs",
+      ".github/workflows/security.yml",
+      "scripts/security-milestones.json",
+      "scripts/Apply-SecurityMilestone.ps1"
+    ]
+  },
+  "4": {
+    "title": "Document PDF security coverage, evidence and residual risks",
+    "details": [
+      "Map both assessment PDFs and all STRIDE categories to implemented controls, tests and explicit limitations.",
+      "Document maintenance, recovery, key activation, external audit checkpoints and future hosting acceptance.",
+      "Record 113 passing backend tests, 94 percent statement coverage, frontend checks and blocked browser/advisory tools.",
+      "Update requirements, architecture, schema, traceability, planning, evaluation, setup paths, repository URL and AI disclosure.",
+      "Provide milestone-specific staging commands without assessment PDFs or private data."
+    ],
+    "files": [
+      "README.md",
+      ".env.example",
+      "docs/ai-use.md",
+      "docs/requirements/requirements.md",
+      "docs/design/architecture.md",
+      "docs/design/database.md",
+      "docs/security/threat-model.md",
+      "docs/security/pdf-compliance-matrix.md",
+      "docs/testing/requirements-traceability.md",
+      "docs/testing/security-completion-report.md",
+      "docs/planning/security-completion-plan.md",
+      "docs/planning/security-commits.md",
+      "docs/evaluation/security-evaluation.md",
+      "docs/deployment/security-operations.md",
+      "docs/deployment/production-hardening.md",
+      "docs/deployment/local-auth-setup.md",
+      "docs/deployment/case-workflow.md",
+      "docs/deployment/administrator-guide.md",
+      "docs/planning/commit-messages/security-01.txt",
+      "docs/planning/commit-messages/security-02.txt",
+      "docs/planning/commit-messages/security-03.txt",
+      "docs/planning/commit-messages/security-04.txt"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# APP_DOMAIN must be the actual owned hostname, routed to this server.
+{$APP_DOMAIN} {
+    request_body {
+        max_size 1MB
+    }
+    reverse_proxy 127.0.0.1:5000
+}

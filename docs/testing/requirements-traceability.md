@@ -24,11 +24,13 @@
 | SR-03 sessions | Cookie flags, expiry, replay and revocation tests | HTTPS deployment verification |
 | SR-04 CSRF | Real token checks for auth/case mutations; shared middleware covers admin routes | Explicit admin CSRF browser/negative acceptance |
 | SR-05 validation/rendering | Allowlists, bounds and malformed-input tests; React renders text | Browser script-payload tests and broader fuzz cases |
-| SR-06 encryption | Ciphertext/tampering/context/key recovery-guard tests | Key rotation and backup recovery exercises |
-| SR-07 storage/backups | Separate stores, foreign-key cascade and secret exclusion checks | ACL verification and matched backup/restore exercise |
-| SR-08 audit | Mutation events, minimal fields, denial logs, read-only routes and rollback tests | Failure-path completeness and host-resistant log retention |
-| SR-09 integrity | Version conflicts, local transaction rollback and last-admin rule | Stress/concurrent process tests; no cross-store atomicity claim |
-| SR-10 availability/errors | Pagination/filter limits and safe decryption/database errors | Request-size negative test, contention/load tests and infrastructure limits |
-| SR-11 deployment hygiene | Locked dependencies, ignored secrets, sample API headers and fail-closed production config | Dependency/security review, static frontend headers, real TLS deployment |
+| SR-06 encryption | Ciphertext/tampering/context/key recovery-guard tests | Synthetic rotation/backup recovery now covered by test_recovery.py; real operator recovery/key custody still needs acceptance |
+| SR-07 storage/backups | Separate stores, foreign-key cascade and secret exclusion checks | Synthetic matched backup/restore verified; actual host ACL acceptance remains |
+| SR-08 audit | Mutation events, minimal fields, denial logs, read-only routes and rollback tests | Checkpoint alteration/deletion checks added; full host-resistant retention and broader failure-path completeness remain |
+| SR-09 integrity | Version conflicts, local transaction rollback and last-admin rule | Two-request simultaneous status conflict verified; multi-process stress remains; no cross-store atomicity claim |
+| SR-10 availability/errors | Pagination/filter limits and safe decryption/database errors | Oversized-request rejection verified; realistic contention/load and infrastructure acceptance remain |
+| SR-11 deployment hygiene | Locked dependencies, ignored secrets, sample API headers and fail-closed production config | Static frontend header/path checks verified; dependency advisories blocked and real TLS/Redis/ACL deployment unperformed |
 
 Threat IDs T-01 to T-14 and proposed target residual scores in ../security/threat-model.md are design estimates, not proven acceptance. Use this evidence and remaining qualifications when writing the final evaluation.
+
+11 December security-completion update: see security-completion-report.md for 113 passing backend tests, 94% statement coverage, successful frontend/offline checks and explicit browser/advisory blockers. scripts/security_ops.py supplies offline encrypted matched backups, verified restores, key rotation and retained audit checkpoints; deployment guards/templates and the isolated browser runner are implemented. The original milestone rows remain qualified by these newer results, not a claim of real production acceptance.

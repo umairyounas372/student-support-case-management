@@ -4,7 +4,7 @@ COM7033 Secure Software Development assessment. Target submission: 14 December 2
 
 ## Current status
 
-Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Administrator account management, password reset, archive/restore, gated synthetic deletion and merged read-only audit review are now available. Browser acceptance, backup/key-rotation exercises and production deployment remain outstanding. Use synthetic data only.
+Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Administrator account management, password reset, archive/restore, gated synthetic deletion and merged read-only audit review are now available. Profile/custom roles and individual access controls are implemented. Authenticated backup/restore, key rotation, audit checkpoints and deployment guards now have synthetic tests. Expanded browser execution and online vulnerability scans are blocked in this environment; future production hosting is not performed. Use synthetic data only.
 
 ## Structure
 
@@ -15,7 +15,7 @@ Authentication and core case workflows are implemented: student requests, scoped
 - `backend/tests`: unit and integration tests.
 - `frontend/src`: React application, feature modules and shared UI.
 - `docs`: requirements, planning, design, security, testing, deployment and evaluation evidence.
-- `tests/e2e`: future complete browser workflow tests.
+- `tests/e2e`: isolated browser workflow runner and disposable test server.
 - `scripts`: developer automation.
 
 ## Local development (PowerShell)
@@ -35,7 +35,7 @@ npm ci
 npm run dev
 ```
 
-Vite forwards `/api` requests to `http://127.0.0.1:5000`. The API health endpoint is `/api/health`. Production serving of the React build is not configured yet.
+Vite forwards `/api` requests to `http://127.0.0.1:5000`. The API health endpoint is `/api/health`. Same-origin serving of the compiled React build is implemented behind SERVE_FRONTEND; current development still uses Vite. See docs/deployment/production-hardening.md before future hosting.
 
 Install backend dependencies into a virtual environment using `backend/requirements.txt`. It records the installed environment for reproducibility. SQLite is included with Python.
 
@@ -51,7 +51,7 @@ npm run build
 
 ## Development practice
 
-Use `main` for reviewed working milestones and `feature/<description>` branches for subsequent changes. Commit real increments with descriptive messages. Local commits must eventually be pushed to the student's GitHub repository; the repository is connected to https://github.com/umairyounas372/student-management and the initial setup was pushed by the student.
+Use `main` for reviewed working milestones and `feature/<description>` branches for subsequent changes. Commit real increments with descriptive messages. Local commits must eventually be pushed to the student's GitHub repository; the repository is connected to https://github.com/umairyounas372/student-support-case-management and the initial setup was pushed by the student.
 
 Secrets, local databases, environments and generated dependencies are excluded from Git. The example environment file is documentation only; automatic loading from the root is not configured. Production must use HTTPS, secure cookies, private secrets and deployment-specific configuration.
 
@@ -61,7 +61,7 @@ See `docs/ai-use.md`. The student must review, understand, test and accurately a
 
 ## Requirements baseline
 
-See [requirements](docs/requirements/requirements.md) and [role permissions](docs/requirements/permissions.md). These specify planned behaviour; the current application remains the development foundation.
+See [requirements](docs/requirements/requirements.md) and [role permissions](docs/requirements/permissions.md). These define the implemented baseline and remaining acceptance criteria; use the traceability and compliance matrix for evidence.
 
 ## Design baseline
 
@@ -69,7 +69,7 @@ See [requirements](docs/requirements/requirements.md) and [role permissions](doc
 - [Database design](docs/design/database.md)
 - [STRIDE threat model](docs/security/threat-model.md)
 
-These are proposed designs. Account/case features and their security tests remain to be implemented.
+These describe the implemented prototype and explicitly label future deployment work. See docs/security/pdf-compliance-matrix.md for assessment mapping.
 
 ## Authentication setup
 
@@ -82,3 +82,30 @@ See [case workflow guide](docs/deployment/case-workflow.md) for the synthetic st
 ## Administrator workflows
 
 See [administrator guide](docs/deployment/administrator-guide.md) for accounts, case retention, deletion safeguards and audit review.
+
+## Security completion and evidence
+
+- [PDF compliance matrix](docs/security/pdf-compliance-matrix.md)
+- [Security verification results](docs/testing/security-completion-report.md)
+- [Backup, restore, rotation and audit checkpoints](docs/deployment/security-operations.md)
+- [Future production hardening](docs/deployment/production-hardening.md)
+- [Risk and ethical evaluation](docs/evaluation/security-evaluation.md)
+- [Milestone commit instructions](docs/planning/security-commits.md)
+
+From the project root, after building the frontend:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/security_checks.py
+node tests/e2e/browser.mjs
+```
+
+Browser tests create only disposable synthetic databases and a temporary browser profile, use a loopback test server, and require installed Chrome/Edge plus Node 24 or later. They do not use normal application credentials or records. E2E_BROWSER can select an installed Chromium executable; E2E_PYTHON can select the project Python interpreter.
+
+Optional online review requires backend/requirements-security.txt and reachable advisory services:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements-security.txt
+.\.venv\Scripts\python.exe scripts/security_checks.py --online
+```
+
+A blocked scan is not a passed scan. Review GitHub Actions results after pushing; no successful remote CI run is assumed. The final assessment still needs genuine evidence, clean-install/ZIP review and submission of the repository URL and complete artefact.

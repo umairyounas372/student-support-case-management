@@ -14,3 +14,10 @@ backend/instance/
 *.db
 *.sqlite*
 *.log
+/security-private/
+*.ssbackup
+*.auditcheckpoint
+*.key
+*.pem
+*.pfx
+coverage.xml

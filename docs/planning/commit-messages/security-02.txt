@@ -1,0 +1,8 @@
+Harden transport, static serving and production configuration
+
+- Add trusted-host/body/form limits, HTTPS and maintenance gates, and explicit single-proxy trust.
+- Serve compiled frontend assets with restrictive CSP and consistent security headers; reject arbitrary/private paths.
+- Require existing production stores, safe secrets, secure cookies and available shared Redis; refuse insecure remote Redis and safe-fail on storage outages.
+- Add localhost/future-production Caddy and Redis templates plus an explicit Windows instance ACL helper.
+- Add CSRF, oversize, host, transport, cookie, storage-failure and static-path tests; improve narrow-header layout.
+- Real TLS, Redis and host ACL deployment remain unperformed.

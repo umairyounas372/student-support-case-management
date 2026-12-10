@@ -1,0 +1,7 @@
+Add encrypted recovery, key rotation and audit checkpoints
+
+- Support a primary-first MultiFernet ring while retaining single-key compatibility.
+- Add authenticated matched-store backups, verified restore to new directories and restored-session revocation.
+- Rotate descriptions, messages and notes atomically with rollback on failure.
+- Add encrypted audit checkpoints that detect alteration/deletion of previously recorded history.
+- Add synthetic recovery, key-ring and audit-integrity regression tests; exclude private security artefacts from Git.

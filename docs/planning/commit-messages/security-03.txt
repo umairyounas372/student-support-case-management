@@ -1,0 +1,7 @@
+Add concurrent security tests and repeatable verification tooling
+
+- Return a conflict for already-stale status requests before transition validation while retaining the conditional write guard.
+- Exercise two simultaneous requests and assert one successful mutation and one conflict.
+- Add an isolated browser workflow runner with disposable SQLite data and a temporary Chromium profile.
+- Add offline source guardrails, optional pip-audit/Bandit/npm audit checks and GitHub Actions verification.
+- Browser startup and external advisory scans are blocked locally; no remote CI success is claimed.

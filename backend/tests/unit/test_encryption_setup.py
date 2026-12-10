@@ -1,6 +1,7 @@
 """Key persistence and recovery guards use a disposable local instance directory."""
 
 import sqlite3
+from contextlib import closing
 
 import pytest
 from flask import Flask
@@ -15,7 +16,7 @@ def test_development_key_persists_and_missing_key_cannot_replace_existing_data(t
     key = (tmp_path / ".case-key").read_bytes()
     configure_encryption(app)
     assert (tmp_path / ".case-key").read_bytes() == key
-    with sqlite3.connect(tmp_path / "cases.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "cases.db")) as connection, connection:
         connection.execute("CREATE TABLE support_cases (id TEXT PRIMARY KEY)")
         connection.execute("INSERT INTO support_cases VALUES ('synthetic-record')")
     (tmp_path / ".case-key").unlink()
@@ -27,7 +28,7 @@ def test_development_key_persists_and_missing_key_cannot_replace_existing_data(t
 def test_legacy_empty_store_can_receive_first_key(tmp_path):
     app = Flask("encryption-test", instance_path=str(tmp_path))
     app.config.update(PRODUCTION=False, SQLALCHEMY_BINDS={"cases": "sqlite:///cases.db"})
-    with sqlite3.connect(tmp_path / "cases.db") as connection:
+    with closing(sqlite3.connect(tmp_path / "cases.db")) as connection, connection:
         connection.execute("CREATE TABLE legacy_empty (id TEXT)")
     configure_encryption(app)
     assert (tmp_path / ".case-key").exists()
