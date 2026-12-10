@@ -4,6 +4,8 @@
 
 ## Physical stores and tables
 
+11 December addition: identity.db now also defines access_roles (id, unique name, base_role, JSON permissions, version) and user_access (user_id PK/FK to users with ON DELETE CASCADE, nullable role_id FK to access_roles, nullable JSON permissions). Null permissions inherit; an empty list explicitly denies case capabilities. These are additive tables created by init-db, not new columns on users. Role edits and associated security-version increments share an identity transaction. See ../deployment/access-settings.md for upgrade and override semantics.
+
 Files reside under backend/instance, outside public assets and Git. UUID identifiers reduce accidental enumeration but are not access controls. Models generate UTC timestamps. SQLite foreign keys are enabled on connection; actual indexes are described below. The implemented flask init-db command calls db.create_all(): it creates missing tables, including the additive audit-details table, without deleting existing records. It is not a versioned migration framework and cannot upgrade arbitrary existing table columns or constraints. Such changes need a separately reviewed migration and backup.
 
 | Store/table | Key fields | Constraints and sensitivity |

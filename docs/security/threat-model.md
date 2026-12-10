@@ -31,6 +31,8 @@ The register above retains the original initial and target residual scores for t
 
 ## Current implementation and verification
 
+11 December enhancement: administrator-only access settings now configure custom roles and explicit user overrides within fixed student/staff scope ceilings. New integration coverage checks direct API denials, incompatible scopes, stale writes, CSRF, reserved administrator access and session revocation. This strengthens T-02/T-07/T-13 coverage; it does not eliminate the existing in-flight race or constitute production acceptance. Role/override changes produce identity audit events, supporting T-06. Upgrade requires additive table initialisation before application use.
+
 Verification baseline on 10 December 2026: **84 backend tests passed**, frontend ESLint passed and production build passed. Test evidence is located in backend/tests and ../testing/requirements-traceability.md. A passing suite does not mean every threat or proposed verification step is covered.
 
 | Threat | Implemented mitigation and existing evidence | Outstanding verification or limitation |

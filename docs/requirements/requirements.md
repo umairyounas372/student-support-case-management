@@ -65,6 +65,8 @@ Use synthetic data in development/demonstrations. Real deployment requires unive
 
 ## Quality, scope and unresolved decisions
 
+11 December user-requested enhancement: show the signed-in identity and sign-out within a profile disclosure; provide administrator-only creation/editing of named student/staff access roles and per-user permission overrides. The implementation adds identity-store tables and backend capability enforcement while retaining FR-03/FR-05 ownership/assignment scope and reserved administrator access. See ../deployment/access-settings.md and integration/test_access_settings.py for semantics and evidence. This extends the baseline; browser acceptance remains outstanding.
+
 Modular Flask blueprints and React feature folders; accessible labels/keyboard navigation; useful error/loading/empty states. Unit, integration and end-to-end tests including negative access tests. Genuine incremental commits/branches, setup/deployment guidance, evaluation and honest AI evidence. Clean-install and ZIP verification.
 
 Proposed design choices: admin-provisioned accounts; staff restricted to assigned cases; admin access to all cases for oversight; immutable posted notes/messages; closed-case archiving. Broad admin visibility is a privacy trade-off requiring audit and justification.

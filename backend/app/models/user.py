@@ -42,8 +42,12 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
     def public_profile(self):
+        from ..security.access import effective
+        permissions, role_name = effective(self)
         return {"id": self.id, "login": self.login, "full_name": self.full_name,
-                "role": self.role, "must_change_password": self.must_change_password}
+                "role": self.role, "role_name": role_name, "permissions": permissions,
+                "student_number": self.student_number, "course": self.course,
+                "must_change_password": self.must_change_password}
 
 
 class IdentityAuditEvent(db.Model):

@@ -5,6 +5,8 @@ import CaseWorkspace from '../features/cases/CaseWorkspace'
 import { api } from '../services/api'
 import AccountsPage from '../features/administration/AccountsPage'
 import AuditPage from '../features/administration/AuditPage'
+import SettingsPage from '../features/administration/SettingsPage'
+import ProfileMenu from '../components/ProfileMenu'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -44,11 +46,11 @@ export default function App() {
   return <>
     <header className="topbar">
       <div className="brand"><span className="brand-mark" aria-hidden="true">S</span><span>Student Support<span className="brand-caption">UNIVERSITY SUPPORT PORTAL</span></span></div>
-      {user && <button className="secondary" onClick={logout} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>}
+      {user && <ProfileMenu key={user.id} user={user} busy={busy} onLogout={logout} />}
     </header>
     <main>
       {user?.role === 'admin' && !user.must_change_password && <nav className="section-nav" aria-label="Administrator workspace">
-        {[['cases', 'Cases'], ['accounts', 'Accounts'], ['audit', 'Audit activity']].map(([value, label]) => <button key={value} className={section === value ? '' : 'secondary'} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
+        {[['cases', 'Cases'], ['accounts', 'Accounts'], ['audit', 'Audit activity'], ['settings', 'Settings']].map(([value, label]) => <button key={value} className={section === value ? '' : 'secondary'} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
       </nav>}
       {error && <p className="error" role="alert">{error}</p>}
       {loading ? <p role="status">Checking your session…</p> : !user
@@ -57,6 +59,7 @@ export default function App() {
           ? <ChangePassword onComplete={message => { setUser(null); setNotice(message) }} />
           : user.role === 'admin' && section === 'accounts' ? <AccountsPage onExpired={expired} />
             : user.role === 'admin' && section === 'audit' ? <AuditPage onExpired={expired} />
+              : user.role === 'admin' && section === 'settings' ? <SettingsPage onExpired={expired} />
               : <CaseWorkspace user={user} onExpired={expired} />}
     </main>
     <footer>Student Support Service <span>Private support. Clear next steps.</span></footer>

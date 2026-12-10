@@ -38,6 +38,8 @@ def create_app(config=DevelopmentConfig, overrides=None):
     from .security.encryption import configure_encryption
     from .modules.cases.routes import cases_bp
     from .modules.audit.routes import audit_bp
+    from .modules.users.access_settings import access_bp
+    from .security.access import enforce_capability
 
     db.init_app(app)
     configure_encryption(app)
@@ -45,11 +47,13 @@ def create_app(config=DevelopmentConfig, overrides=None):
     app.before_request(enforce_session)
     csrf.init_app(app)
     limiter.init_app(app)
+    app.before_request(enforce_capability)
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(users_bp, url_prefix="/api/admin")
     app.register_blueprint(cases_bp, url_prefix="/api/cases")
     app.register_blueprint(audit_bp, url_prefix="/api/admin/audit")
+    app.register_blueprint(access_bp, url_prefix="/api/admin/settings")
     register_http(app)
     register_commands(app)
     return app

@@ -20,7 +20,7 @@ export default function CaseDetail({ caseId, user, transitions, deletionEnabled,
   useEffect(() => {
     let active = true
     const paths = [`/api/cases/${caseId}`, `/api/cases/${caseId}/messages?page=${messagePage}`]
-    if (user.role !== 'student') paths.push(`/api/cases/${caseId}/notes?page=${notePage}`)
+    if (user.permissions.includes('notes.read')) paths.push(`/api/cases/${caseId}/notes?page=${notePage}`)
     Promise.all(paths.map(path => api(path))).then(([detail, publicMessages, privateNotes]) => {
       if (!active) return
       setRecord(detail.case)
@@ -33,7 +33,7 @@ export default function CaseDetail({ caseId, user, transitions, deletionEnabled,
       else setError(failure.message)
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [caseId, messagePage, notePage, revision, user.role, onExpired])
+  }, [caseId, messagePage, notePage, revision, user.role, user.permissions, onExpired])
 
   useEffect(() => {
     if (user.role !== 'admin') return
@@ -71,7 +71,7 @@ export default function CaseDetail({ caseId, user, transitions, deletionEnabled,
     {error && <p className="error" role="alert">{error}</p>}
     <button className="secondary" disabled={busy} onClick={() => { setError(''); setRevision(value => value + 1) }}>Reload case</button>
     {record.archived && <p className="notice">This case is archived and read-only.</p>}
-    {!record.archived && user.role !== 'student' && <div className="case-controls">
+    {!record.archived && user.permissions.includes('cases.status') && <div className="case-controls">
       {user.role === 'admin' && <form onSubmit={event => { event.preventDefault(); mutate('assignment', { staff_id: new FormData(event.currentTarget).get('staff_id') }) }}>
         <label htmlFor="assignee">Assign a support staff member</label>
         <select key={`${staffPage}-${record.assigned_staff_id}`} id="assignee" name="staff_id" required disabled={busy} defaultValue={staff.some(item => item.id === record.assigned_staff_id) ? record.assigned_staff_id : ''}>
@@ -91,8 +91,8 @@ export default function CaseDetail({ caseId, user, transitions, deletionEnabled,
       </form>
     </div>}
     {record.status === 'Closed' && <p className="notice">This case is closed. Staff must reopen it before new messages can be added.</p>}
-    <Timeline title="Conversation" items={messages.items} page={messagePage} hasMore={messages.has_more} onPage={setMessagePage} onSubmit={body => mutate('messages', { body })} disabled={record.archived || record.status === 'Closed'} busy={busy} />
-    {user.role !== 'student' && <Timeline title="Internal staff notes" internal items={notes.items} page={notePage} hasMore={notes.has_more} onPage={setNotePage} onSubmit={body => mutate('notes', { body })} disabled={record.archived || record.status === 'Closed'} busy={busy} />}
+    <Timeline title="Conversation" items={messages.items} page={messagePage} hasMore={messages.has_more} onPage={setMessagePage} onSubmit={body => mutate('messages', { body })} disabled={record.archived || record.status === 'Closed' || !user.permissions.includes('messages.write')} busy={busy} />
+    {user.permissions.includes('notes.read') && <Timeline title="Internal staff notes" internal items={notes.items} page={notePage} hasMore={notes.has_more} onPage={setNotePage} onSubmit={body => mutate('notes', { body })} disabled={record.archived || record.status === 'Closed' || !user.permissions.includes('notes.write')} busy={busy} />}
     {user.role === 'admin' && <CaseLifecycle record={record} busy={busy} deletionEnabled={deletionEnabled} onAction={mutate} />}
   </section>
 }

@@ -18,6 +18,7 @@ export default function CaseWorkspace({ user, onExpired }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (!user.permissions.includes('cases.read')) return
     let active = true
     Promise.all([api(`/api/cases?page=${page}&status=${encodeURIComponent(status)}&archived=${archived}`), api('/api/cases/options')])
       .then(([cases, settings]) => {
@@ -28,12 +29,13 @@ export default function CaseWorkspace({ user, onExpired }) {
         else setError(failure.message)
       }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [page, status, archived, revision, onExpired])
+  }, [page, status, archived, revision, user.permissions, onExpired])
 
   function resetView() { setSelected(null); setCreating(false); setPage(1); setLoading(true); setError('') }
+  if (!user.permissions.includes('cases.read')) return <section className="card"><h1>Your account</h1><p>Case access is disabled for this account. Contact an administrator to update your permissions.</p></section>
   return <section className="case-workspace">
     <div className="workspace-heading"><div><span className="eyebrow">{user.role} WORKSPACE</span><h1>Support cases</h1><p>{user.role === 'student' ? 'Ask for help and keep track of your support.' : user.role === 'staff' ? 'Manage the cases assigned to you.' : 'Review requests and assign the right support.'}</p></div>
-      {user.role === 'student' && <button onClick={() => { setCreating(true); setSelected(null) }}>New request</button>}</div>
+      {user.permissions.includes('cases.create') && <button onClick={() => { setCreating(true); setSelected(null) }}>New request</button>}</div>
     <p className="small">Prototype: use synthetic data only. This service is not for emergencies.</p>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="case-layout">

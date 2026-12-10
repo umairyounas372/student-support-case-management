@@ -34,6 +34,8 @@ Role and record checks are additional logical boundaries inside Flask: authentic
 
 ## Module responsibilities
 
+11 December addition: the header profile disclosure uses authenticated server identity. The administrator Settings feature uses access_roles/user_access in the identity store and a before-request capability gate for all case, account, audit and settings endpoints. Custom student/staff roles and per-user overrides narrow the built-in scope ceiling; original role and record checks still run. Administrator access is reserved. Permission changes revoke affected sessions; see ../deployment/access-settings.md.
+
 - auth: login/logout, current user, CSRF bootstrap, session checks.
 - users: administrator provisioning, profile/role/active-state updates, password reset, security-version invalidation, last-active-admin protection and guarded synthetic account deletion.
 - cases: scoped case workflow, assignment, public messages, staff notes, optimistic version checks, archive/restore and guarded synthetic case deletion.

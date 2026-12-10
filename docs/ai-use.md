@@ -1,5 +1,7 @@
 # AI use record
 
+2026-12-11: ChatGPT/Codex generated a signed-in profile disclosure, administrator custom-role and individual-permission settings, additive identity tables, server-side capability enforcement, session revocation and integration tests. Custom roles retain the existing student/staff scopes and cannot delegate administrator access. Student review and browser acceptance remain required; automated results are recorded separately.
+
 2026-12-09: OpenAI ChatGPT/Codex assisted with reading the supplied brief and scenario, planning, technology selection, environment checks, project organisation, and generating the initial Flask foundation, setup documentation and health/CSRF tests. The React starter was generated using create-vite by the student.
 
 This is a working disclosure, not a claim that all work was independently authored. Extend it as assistance continues. Preserve dated chat evidence for the assessment appendix and add the required APA reference for the tool actually used. The student must understand and validate submitted code and documentation.
