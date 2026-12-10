@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../services/api'
 import Timeline from './Timeline'
+import CaseLifecycle from './CaseLifecycle'
 
-export default function CaseDetail({ caseId, user, transitions, onChanged, onExpired }) {
+export default function CaseDetail({ caseId, user, transitions, deletionEnabled, onChanged, onDeleted, onExpired }) {
   const [record, setRecord] = useState(null)
   const [messages, setMessages] = useState({ items: [] })
   const [notes, setNotes] = useState({ items: [] })
@@ -48,6 +49,7 @@ export default function CaseDetail({ caseId, user, transitions, onChanged, onExp
     setError('')
     try {
       const data = await api(`/api/cases/${caseId}/${suffix}`, { method: 'POST', body: { ...body, version: record.version } })
+      if (suffix === 'delete') { onDeleted(); return true }
       setRecord(data.case)
       setRevision(value => value + 1)
       onChanged()
@@ -91,5 +93,6 @@ export default function CaseDetail({ caseId, user, transitions, onChanged, onExp
     {record.status === 'Closed' && <p className="notice">This case is closed. Staff must reopen it before new messages can be added.</p>}
     <Timeline title="Conversation" items={messages.items} page={messagePage} hasMore={messages.has_more} onPage={setMessagePage} onSubmit={body => mutate('messages', { body })} disabled={record.archived || record.status === 'Closed'} busy={busy} />
     {user.role !== 'student' && <Timeline title="Internal staff notes" internal items={notes.items} page={notePage} hasMore={notes.has_more} onPage={setNotePage} onSubmit={body => mutate('notes', { body })} disabled={record.archived || record.status === 'Closed'} busy={busy} />}
+    {user.role === 'admin' && <CaseLifecycle record={record} busy={busy} deletionEnabled={deletionEnabled} onAction={mutate} />}
   </section>
 }

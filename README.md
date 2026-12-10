@@ -4,7 +4,7 @@ COM7033 Secure Software Development assessment. Target submission: 14 December 2
 
 ## Current status
 
-Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Account-management CRUD, archive/delete controls, full audit review and production deployment remain outstanding. Use synthetic data only.
+Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Administrator account management, password reset, archive/restore, gated synthetic deletion and merged read-only audit review are now available. Browser acceptance, backup/key-rotation exercises and production deployment remain outstanding. Use synthetic data only.
 
 ## Structure
 
@@ -78,3 +78,7 @@ See [local authentication guide](docs/deployment/local-auth-setup.md) for accoun
 ## Case workflow
 
 See [case workflow guide](docs/deployment/case-workflow.md) for the synthetic student/admin/staff demonstration.
+
+## Administrator workflows
+
+See [administrator guide](docs/deployment/administrator-guide.md) for accounts, case retention, deletion safeguards and audit review.

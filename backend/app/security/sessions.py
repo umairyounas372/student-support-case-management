@@ -50,6 +50,9 @@ def roles_required(*roles):
             if not current_user.is_authenticated:
                 return unauthorised()
             if current_user.role not in roles:
+                from ..modules.auth.services import audit
+                audit("permission_denied", actor_id=current_user.id, outcome="denied")
+                db.session.commit()
                 return jsonify(error="You do not have permission for this action."), 403
             return view(*args, **kwargs)
         return wrapped

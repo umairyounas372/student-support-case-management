@@ -39,4 +39,4 @@ Case mutation and audit event share the cases.db transaction; a failed event wri
 
 ## Still outstanding
 
-Account administration/reset UI and API; archive/restore/delete operations; administrator audit review; tested backup/key rotation procedures; production TLS and shared rate-limit storage; browser end-to-end and accessibility/visual verification. The archive filter/read-only enforcement exists, but this milestone does not expose archiving controls.
+Account administration/reset, archive/restore, synthetic-only deletion and audit review are now implemented; see administrator-guide.md. Still outstanding: tested backup/key rotation procedures; production TLS and shared rate-limit storage; browser end-to-end and accessibility/visual verification. Administrator retention controls are now available in the case detail view.

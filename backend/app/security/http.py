@@ -13,6 +13,7 @@ from .encryption import ProtectedDataError
 def register_http(app):
     @app.errorhandler(InputError)
     def invalid_input(error):
+        db.session.rollback()
         return jsonify(error=str(error)), 400
 
     @app.errorhandler(CSRFError)
@@ -26,6 +27,7 @@ def register_http(app):
 
     @app.errorhandler(HTTPException)
     def http_error(error):
+        db.session.rollback()
         response = error.get_response()
         response.data = current_app.json.dumps({"error": error.description if error.code == 409 else error.name})
         response.content_type = "application/json"

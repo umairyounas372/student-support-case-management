@@ -37,6 +37,7 @@ def create_app(config=DevelopmentConfig, overrides=None):
     from .cli import register_commands
     from .security.encryption import configure_encryption
     from .modules.cases.routes import cases_bp
+    from .modules.audit.routes import audit_bp
 
     db.init_app(app)
     configure_encryption(app)
@@ -48,6 +49,7 @@ def create_app(config=DevelopmentConfig, overrides=None):
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(users_bp, url_prefix="/api/admin")
     app.register_blueprint(cases_bp, url_prefix="/api/cases")
+    app.register_blueprint(audit_bp, url_prefix="/api/admin/audit")
     register_http(app)
     register_commands(app)
     return app

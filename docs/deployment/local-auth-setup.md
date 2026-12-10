@@ -19,7 +19,7 @@ Optional synthetic student and staff accounts:
 ..\.venv\Scripts\python.exe -m flask --app wsgi create-user --login demo.staff --name "Demo Staff" --role staff --temporary
 ```
 
-Temporary accounts must replace their password through the UI and sign in again. Administrator-assisted reset, role management and deactivation UI/API are not implemented yet.
+Temporary accounts must replace their password through the UI and sign in again. Administrators can now provision and manage accounts and reset passwords through the Accounts page; see administrator-guide.md.
 
 ## Start both services
 
@@ -45,7 +45,7 @@ Open the URL Vite prints, normally http://localhost:5173. An already running Vit
 - Identity data is in identity.db. Encrypted support content is stored in cases.db with same-store case audit events. Development persists a separate encryption key in backend/instance/.case-key; back it up separately and never commit it.
 - Login is CSRF-protected. Five failed account attempts within 15 minutes throttle that account; source requests are bounded too. Rate limits are process-local and reset on restart in development.
 - Idle expiry is 30 minutes, absolute expiry eight hours. Every authenticated request checks the current active account and security version. Logout invalidates all sessions for that account, including replayed old signed cookies.
-- Role checks run on Flask, not just React. /api/admin/access demonstrates administrator-only access; account CRUD remains outstanding.
+- Role checks run on Flask, not just React. Administrator account and audit endpoints enforce the admin role; see administrator-guide.md.
 - APP_ENV=production selects production configuration and refuses missing/short secrets or memory-only rate-limit storage. Deployment needs a supported shared storage service, TLS/reverse proxy, restricted host access and further testing. This is not a production-ready deployment guide.
 - Root .env.example is descriptive; root .env is not automatically loaded. Set environment variables explicitly. Do not run with debug enabled for sensitive data.
 - Signed session cookies are not encrypted and contain IDs/version/time metadata only, never passwords or disclosures.

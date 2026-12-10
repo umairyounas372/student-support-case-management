@@ -3,6 +3,8 @@ import LoginPage from '../features/auth/LoginPage'
 import ChangePassword from '../features/auth/ChangePassword'
 import CaseWorkspace from '../features/cases/CaseWorkspace'
 import { api } from '../services/api'
+import AccountsPage from '../features/administration/AccountsPage'
+import AuditPage from '../features/administration/AuditPage'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -10,8 +12,10 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [section, setSection] = useState('cases')
   const expired = useCallback(() => {
     setUser(null)
+    setSection('cases')
     setNotice('Your session ended. Please sign in again.')
   }, [])
 
@@ -29,6 +33,7 @@ export default function App() {
     try {
       const result = await api('/api/auth/logout', { method: 'POST' })
       setUser(null)
+      setSection('cases')
       setNotice(result.message)
     } catch (failure) {
       if (failure.status === 401) { setUser(null); setNotice('Your session ended. Sign in again.') }
@@ -42,12 +47,17 @@ export default function App() {
       {user && <button className="secondary" onClick={logout} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>}
     </header>
     <main>
+      {user?.role === 'admin' && !user.must_change_password && <nav className="section-nav" aria-label="Administrator workspace">
+        {[['cases', 'Cases'], ['accounts', 'Accounts'], ['audit', 'Audit activity']].map(([value, label]) => <button key={value} className={section === value ? '' : 'secondary'} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
+      </nav>}
       {error && <p className="error" role="alert">{error}</p>}
       {loading ? <p role="status">Checking your session…</p> : !user
         ? <LoginPage notice={notice} onLogin={value => { setUser(value); setError(''); setNotice('') }} />
         : user.must_change_password
           ? <ChangePassword onComplete={message => { setUser(null); setNotice(message) }} />
-          : <CaseWorkspace user={user} onExpired={expired} />}
+          : user.role === 'admin' && section === 'accounts' ? <AccountsPage onExpired={expired} />
+            : user.role === 'admin' && section === 'audit' ? <AuditPage onExpired={expired} />
+              : <CaseWorkspace user={user} onExpired={expired} />}
     </main>
     <footer>Student Support Service <span>Private support. Clear next steps.</span></footer>
   </>

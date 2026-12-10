@@ -73,9 +73,9 @@ def create_case(payload):
     return case
 
 
-def update_case(case, expected_version, changes):
+def update_case(case, expected_version, changes, allow_archived=False):
     """Conditional UPDATE prevents a stale request from overwriting a newer workflow."""
-    if case.archived_at:
+    if case.archived_at and not allow_archived:
         raise Conflict("Restore the archived case before making changes.")
     version(expected_version)
     changes.update(version=expected_version + 1, updated_at=utcnow())

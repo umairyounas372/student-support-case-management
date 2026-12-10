@@ -19,6 +19,7 @@ class DevelopmentConfig:
     RATELIMIT_STORAGE_URI = "memory://"
     RATELIMIT_HEADERS_ENABLED = True
     PRODUCTION = False
+    PROTOTYPE_DATASET = os.environ.get("PROTOTYPE_DATASET", "")
 
 
 class ProductionConfig(DevelopmentConfig):

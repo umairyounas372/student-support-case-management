@@ -286,3 +286,17 @@ select:focus-visible, textarea:focus-visible {
   .case-controls { grid-template-columns: 1fr; gap: 6px; }
   .workspace-heading { align-items: start; flex-direction: column; }
 }
+
+.section-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+.danger { color: #9a2922; background: #fff0ee; border-color: #dcb0a9; margin-top: 16px; }
+.danger:hover { color: #fff; background: #9a2922; }
+.delete-confirmation { border: 1px solid #dcb0a9; padding: 18px; border-radius: 8px; margin-top: 16px; background: #fffaf9; }
+.audit-filters { display: grid; grid-template-columns: 1fr 1fr 1.5fr auto; gap: 18px; align-items: end; margin: 24px 0; padding: 20px; }
+.audit-filters label { margin-top: 0; }
+.audit-filters button { margin: 0; }
+.audit-table { overflow-x: auto; padding: 20px; }
+.audit-table table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 12px; }
+.audit-table caption { text-align: left; padding: 0 0 16px; font-weight: 600; }
+.audit-table th, .audit-table td { border-bottom: 1px solid #dce5df; padding: 12px 10px; text-align: left; vertical-align: top; }
+.audit-table td.case-id { max-width: 170px; }
+@media (max-width: 800px) { .audit-filters { grid-template-columns: 1fr; } }

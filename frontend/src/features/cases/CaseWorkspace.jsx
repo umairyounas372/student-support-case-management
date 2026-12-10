@@ -46,7 +46,7 @@ export default function CaseWorkspace({ user, onExpired }) {
         <div className="pagination"><button className="secondary" disabled={page === 1 || loading} onClick={() => { setSelected(null); setPage(value => value - 1) }}>Previous</button><span>{page}</span><button className="secondary" disabled={!hasMore || loading} onClick={() => { setSelected(null); setPage(value => value + 1) }}>Next</button></div>
       </aside>
       <div>{creating ? <NewCaseForm categories={options.categories} onExpired={onExpired} onCancel={() => setCreating(false)} onCreated={record => { setCreating(false); setSelected(record.id); setRevision(value => value + 1) }} />
-        : selected ? <CaseDetail key={selected} caseId={selected} user={user} transitions={options.transitions} onExpired={onExpired} onChanged={() => setRevision(value => value + 1)} />
+        : selected ? <CaseDetail key={selected} caseId={selected} user={user} transitions={options.transitions} deletionEnabled={options.deletion_enabled} onExpired={onExpired} onChanged={() => setRevision(value => value + 1)} onDeleted={() => { setSelected(null); setRevision(value => value + 1) }} />
           : <div className="card empty"><h2>Your next step</h2><p>{user.role === 'student' ? 'Choose a case to view updates, or submit a new request.' : 'Choose a case to view its conversation and available actions.'}</p></div>}</div>
     </div>
   </section>

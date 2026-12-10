@@ -1,14 +1,16 @@
 """Case API. Record checks are applied to all reads and mutations."""
 
 from flask import Blueprint, jsonify, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
-from ...extensions import db
+from ...extensions import db, limiter
 from ...models import SupportCase, User
 from ...security.sessions import roles_required
 from ..auth.validation import InputError
 from . import services
 from .validation import CATEGORIES, TRANSITIONS, page_number
+from ..users.services import deletion_allowed
+from . import lifecycle
 
 cases_bp = Blueprint("cases", __name__)
 
@@ -16,7 +18,7 @@ cases_bp = Blueprint("cases", __name__)
 @cases_bp.get("/options")
 @login_required
 def options():
-    return jsonify(categories=CATEGORIES, transitions=TRANSITIONS)
+    return jsonify(categories=CATEGORIES, transitions=TRANSITIONS, deletion_enabled=deletion_allowed())
 
 
 @cases_bp.get("")
@@ -55,7 +57,12 @@ def available_staff():
 @cases_bp.get("/<case_id>")
 @login_required
 def detail(case_id):
-    return jsonify(case=services.serialise(services.get_case(case_id), detail=True))
+    case = services.get_case(case_id)
+    data = services.serialise(case, detail=True)
+    if current_user.role == "admin":
+        services.event(case, "administrator_case_viewed")
+        db.session.commit()
+    return jsonify(case=data)
 
 
 @cases_bp.post("/<case_id>/assignment")
@@ -92,3 +99,27 @@ def messages(case_id):
 @roles_required("staff", "admin")
 def notes(case_id):
     return timeline(case_id, True)
+
+
+@cases_bp.post("/<case_id>/archive")
+@roles_required("admin")
+def archive(case_id):
+    case = services.get_case(case_id)
+    lifecycle.archive(case, request.get_json(silent=True))
+    return jsonify(case=services.serialise(case, detail=True))
+
+
+@cases_bp.post("/<case_id>/restore")
+@roles_required("admin")
+def restore(case_id):
+    case = services.get_case(case_id)
+    lifecycle.restore(case, request.get_json(silent=True))
+    return jsonify(case=services.serialise(case, detail=True))
+
+
+@cases_bp.post("/<case_id>/delete")
+@roles_required("admin")
+@limiter.limit("5 per 15 minutes")
+def delete(case_id):
+    lifecycle.delete(services.get_case(case_id), request.get_json(silent=True))
+    return jsonify(message="Synthetic case and its messages/notes deleted. Minimal audit history retained.")
