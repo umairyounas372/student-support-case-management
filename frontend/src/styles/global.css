@@ -300,3 +300,9 @@ select:focus-visible, textarea:focus-visible {
 .audit-table th, .audit-table td { border-bottom: 1px solid #dce5df; padding: 12px 10px; text-align: left; vertical-align: top; }
 .audit-table td.case-id { max-width: 170px; }
 @media (max-width: 800px) { .audit-filters { grid-template-columns: 1fr; } }
+
+.audit-detail { min-width: 260px; max-width: 400px; }
+.audit-detail button { padding: 7px 12px; font-size: 12px; }
+.audit-detail-body { margin-top: 12px; padding: 14px; background: #f4f8f5; border: 1px solid #dce5df; border-radius: 8px; }
+.audit-detail-body p { margin: 6px 0 12px; }
+.audit-content { padding: 10px; background: white; border-radius: 6px; max-height: 320px; overflow-y: auto; }

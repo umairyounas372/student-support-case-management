@@ -6,7 +6,7 @@ from flask_login import current_user
 from werkzeug.exceptions import Conflict, NotFound
 
 from ...extensions import db
-from ...models import CaseAuditEvent, CaseMessage, InternalNote, SupportCase, User
+from ...models import CaseAuditDetail, CaseAuditEvent, CaseMessage, InternalNote, SupportCase, User
 from ...models.user import identifier, utcnow
 from ...security.encryption import decrypt_text, encrypt_text
 from ..auth.validation import InputError
@@ -31,9 +31,13 @@ def get_case(case_id):
     return case
 
 
-def event(case, action):
-    db.session.add(CaseAuditEvent(actor_id_snapshot=current_user.id, action=action,
+def event(case, action, details=None):
+    event_id = identifier()
+    db.session.add(CaseAuditEvent(id=event_id, actor_id_snapshot=current_user.id, action=action,
                                  target_id_snapshot=case.id))
+    # Flush parent explicitly: no ORM relationship is used to order these inserts.
+    db.session.flush()
+    db.session.add(CaseAuditDetail(event_id=event_id, actor_role=current_user.role, **(details or {})))
 
 
 def timestamp(value):
@@ -68,7 +72,7 @@ def create_case(payload):
     case = SupportCase(id=case_id, student_id=current_user.id, category=payload["category"],
                        status="New", description_ciphertext=encrypt_text(case_id, "description", text(payload["description"])))
     db.session.add(case)
-    event(case, "case_created")
+    event(case, "case_created", {"status_after": "New", "entry_id": case.id, "entry_kind": "request"})
     db.session.commit()
     return case
 
@@ -95,8 +99,9 @@ def assign(case, payload):
     staff = db.session.get(User, payload["staff_id"])
     if not staff or not staff.is_active or staff.role != "staff":
         raise InputError("Select an active staff member.")
+    previous = case.assigned_staff_id
     update_case(case, payload["version"], {"assigned_staff_id": staff.id})
-    event(case, "case_assigned")
+    event(case, "case_assigned", {"staff_before": previous, "staff_after": staff.id})
     db.session.commit()
 
 
@@ -109,8 +114,9 @@ def set_status(case, payload):
         staff = db.session.get(User, case.assigned_staff_id) if case.assigned_staff_id else None
         if not staff or not staff.is_active or staff.role != "staff":
             raise InputError("Assign an active staff member before starting or reopening this case.")
+    previous = case.status
     update_case(case, payload["version"], {"status": target, "closed_at": utcnow() if target == "Closed" else None})
-    event(case, "case_status_changed")
+    event(case, "case_status_changed", {"status_before": previous, "status_after": target})
     db.session.commit()
 
 
@@ -120,6 +126,7 @@ def add_entry(case, payload, internal=False):
         raise Conflict("Reopen the case before adding content.")
     body = text(payload["body"])
     changes = {}
+    previous_status = case.status
     if current_user.role == "student" and case.status == "Awaiting Student" and not internal:
         changes["status"] = "In Progress"
     update_case(case, payload["version"], changes)
@@ -128,7 +135,10 @@ def add_entry(case, payload, internal=False):
     entry = model(id=entry_id, case_id=case.id, author_id=current_user.id,
                   body_ciphertext=encrypt_text(entry_id, f"{field}:{case.id}", body))
     db.session.add(entry)
-    event(case, "internal_note_added" if internal else "message_added")
+    event(case, "internal_note_added" if internal else "message_added", {
+        "entry_id": entry_id, "entry_kind": field,
+        "status_before": previous_status, "status_after": case.status,
+    })
     db.session.commit()
 
 

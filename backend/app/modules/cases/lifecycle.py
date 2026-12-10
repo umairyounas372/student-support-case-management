@@ -16,7 +16,7 @@ def archive(case, payload):
     if case.status != "Closed" or case.archived_at:
         raise Conflict("Only an unarchived closed case can be archived.")
     services.update_case(case, payload["version"], {"archived_at": utcnow()})
-    services.event(case, "case_archived")
+    services.event(case, "case_archived", {"archived_before": False, "archived_after": True})
     db.session.commit()
 
 
@@ -25,7 +25,7 @@ def restore(case, payload):
     if not case.archived_at:
         raise Conflict("This case is not archived.")
     services.update_case(case, payload["version"], {"archived_at": None}, allow_archived=True)
-    services.event(case, "case_restored")
+    services.event(case, "case_restored", {"archived_before": True, "archived_after": False})
     db.session.commit()
 
 
@@ -39,7 +39,7 @@ def delete(case, payload):
     if not case.archived_at or case.status != "Closed":
         raise Conflict("Only archived closed synthetic cases can be deleted.")
     expected = version(payload["version"])
-    services.event(case, "case_deleted")
+    services.event(case, "case_deleted", {"status_before": case.status, "archived_before": True})
     result = db.session.execute(db.delete(SupportCase).where(
         SupportCase.id == case.id, SupportCase.version == expected,
     ).execution_options(synchronize_session=False))

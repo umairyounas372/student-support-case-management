@@ -55,3 +55,20 @@ class CaseAuditEvent(db.Model):
     action = db.Column(db.String(60), nullable=False)
     target_id_snapshot = db.Column(db.String(36), nullable=False)
     outcome = db.Column(db.String(20), default="success", nullable=False)
+
+
+class CaseAuditDetail(db.Model):
+    """Non-content event context; entry bodies remain in encrypted case storage."""
+
+    __bind_key__ = "cases"
+    __tablename__ = "case_audit_details"
+    event_id = db.Column(db.String(36), db.ForeignKey("case_audit_events.id"), primary_key=True)
+    actor_role = db.Column(db.String(10), nullable=False)
+    status_before = db.Column(db.String(20))
+    status_after = db.Column(db.String(20))
+    staff_before = db.Column(db.String(36))
+    staff_after = db.Column(db.String(36))
+    archived_before = db.Column(db.Boolean)
+    archived_after = db.Column(db.Boolean)
+    entry_id = db.Column(db.String(36))
+    entry_kind = db.Column(db.String(12))

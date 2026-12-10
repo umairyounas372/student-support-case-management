@@ -16,6 +16,13 @@ from ..cases.validation import page_number
 audit_bp = Blueprint("audit", __name__)
 
 
+@audit_bp.get("/<source>/<event_id>")
+@roles_required("admin")
+def detail(source, event_id):
+    from .details import event_detail
+    return jsonify(details=event_detail(source, event_id))
+
+
 @audit_bp.get("")
 @roles_required("admin")
 def list_events():

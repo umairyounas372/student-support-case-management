@@ -42,3 +42,11 @@ Pagination returns 25 events per page with a 100-page bound to limit work per re
 ## Verification and remaining work
 
 Backend integration tests cover access denial, session revocation, last-administrator protection, version conflicts, reference retention, archive/restore/delete, deletion gates, cascade cleanup, minimal audit preservation and rollback. Browser end-to-end, visual/accessibility tests and production deployment validation are still outstanding. Backup/recovery and key-rotation procedures require implementation and exercises before operational use.
+
+## Audit event details
+
+Audit activity now includes View details for each event. New case events retain non-content context in case_audit_details: exact encrypted entry reference, actor role at the time, status before/after, staff reassignment and archive state. Administrator-only detail reads fetch the linked request/message/note from encrypted case storage and are themselves audited. Names are resolved from current account profiles; actor IDs remain visible. Operation result (success/denied) is separate from case workflow status.
+
+Existing events remain intact. Legacy rows have no recorded exact entry link or previous values; the interface explicitly marks this limitation and does not infer transitions from the current case state. Deleting case content leaves minimal event/context history but makes its text unavailable. Audit listing still excludes plaintext content, and detail responses carry no-store headers.
+
+For an existing installation run the Flask init-db command to add the context table before restarting Flask. This additive table creation does not modify or delete existing event rows.
