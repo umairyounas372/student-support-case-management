@@ -24,6 +24,9 @@ def main():
             "SQLALCHEMY_DATABASE_URI": f"sqlite:///{(directory / 'identity.db').as_posix()}",
             "SQLALCHEMY_BINDS": {"cases": f"sqlite:///{(directory / 'cases.db').as_posix()}"},
             "RATELIMIT_ENABLED": False, "SERVE_FRONTEND": True,
+            "FRONTEND_DIST": str(Path(__file__).resolve().parents[2] / "frontend" / "dist"),
+            "PRODUCTION": False, "REQUIRE_HTTPS": False, "TRUST_PROXY_HEADERS": False,
+            "MAINTENANCE_MODE": False, "SESSION_COOKIE_SECURE": False,
             "PROTOTYPE_DATASET": "synthetic", "TRUSTED_HOSTS": ["127.0.0.1", "localhost"],
         })
         with app.app_context():

@@ -2,10 +2,11 @@
 // It exercises actual DOM forms and fetches against a disposable loopback server.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkApplication } from './readiness.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const python = process.env.E2E_PYTHON || path.join(root, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python')
@@ -21,8 +22,12 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 let server, chrome, socket
 const results = []
 const failures = []
+const diagnostic = { phase: 'initialising', browserLogs: [], failedRequests: [], httpErrors: [] }
+const artifactDirectory = path.join(root, 'test-results', 'e2e')
+let diagnosticEvaluate, diagnosticCommand
+let serverOutput = '', serverError = ''
 
-async function until(fn, label, timeout = 15000) {
+async function until(fn, label, timeout = 30000) {
   const started = Date.now()
   while (Date.now() - started < timeout) {
     const value = await fn()
@@ -34,7 +39,6 @@ async function until(fn, label, timeout = 15000) {
 
 try {
   server = spawn(python, [path.join(root, 'tests/e2e/server.py')], { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-  let serverOutput = '', serverError = ''
   server.stdout.on('data', chunk => { serverOutput += chunk })
   server.stderr.on('data', chunk => { serverError += chunk })
   server.on('error', error => { failures.push(error.message) })
@@ -44,10 +48,13 @@ try {
     return match && Number(match[1])
   }, 'disposable server')
   const base = `http://127.0.0.1:${port}`
+  diagnostic.preflight = await checkApplication(base)
+  diagnostic.phase = 'launching browser'
   let browserError = ''
   chrome = spawn(browserPath, ['--headless=new', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync',
     '--disable-crash-reporter', '--disable-breakpad', '--disable-crashpad-for-testing', '--noerrdialogs',
+    '--no-proxy-server', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
     '--remote-allow-origins=http://localhost', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
   chrome.stderr.on('data', chunk => { browserError += chunk })
   chrome.on('error', error => { failures.push(error.message) })
@@ -68,7 +75,12 @@ try {
       const callback = pending.get(message.id); pending.delete(message.id)
       if (message.error) callback.reject(new Error(message.error.message)); else callback.resolve(message.result)
     }
-    if (message.method === 'Runtime.exceptionThrown') failures.push(message.params.exceptionDetails.text)
+    if (message.method === 'Runtime.exceptionThrown') failures.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text)
+    if (message.method === 'Log.entryAdded') diagnostic.browserLogs.push(message.params.entry)
+    if (message.method === 'Network.loadingFailed') diagnostic.failedRequests.push(message.params)
+    if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) {
+      diagnostic.httpErrors.push({ url: message.params.response.url, status: message.params.response.status })
+    }
   })
   function command(method, params = {}) {
     return new Promise((resolve, reject) => {
@@ -83,8 +95,15 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text + ' ' + result.exceptionDetails.exception?.description)
     return result.result.value
   }
+  diagnosticEvaluate = evaluate
+  diagnosticCommand = command
   async function text() { return evaluate('document.body.innerText') }
-  async function hasText(value) { return until(async () => (await text()).includes(value), value) }
+  async function hasText(value) {
+    return until(async () => {
+      if (failures.length) throw new Error(`Browser JavaScript failed: ${failures[0]}`)
+      return (await text()).includes(value)
+    }, value)
+  }
   async function click(label) {
     await until(() => evaluate(`!![...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled)`), `button ${label}`)
     await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled).click()`)
@@ -96,6 +115,7 @@ try {
     await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));})()`)
   }
   async function login(name) {
+    diagnostic.phase = `signing in as ${name}`
     await hasText('Welcome back')
     await fill('#login', name); await fill('#password', 'synthetic browser test passphrase'); await click('Sign in')
     await hasText('Support cases')
@@ -105,8 +125,12 @@ try {
     await click('Sign out'); await hasText('Welcome back')
   }
   await command('Runtime.enable')
+  await command('Log.enable')
+  await command('Network.enable')
   await command('Page.enable')
-  await command('Page.navigate', { url: base })
+  const navigation = await command('Page.navigate', { url: base })
+  if (navigation.errorText) throw new Error(`Application navigation failed: ${navigation.errorText}`)
+  await command('Page.bringToFront')
   await login('student')
   await evaluate("document.querySelector('.profile-trigger').click()")
   await hasText('E2E001')
@@ -169,7 +193,21 @@ try {
   assert.deepEqual(failures, [], 'Browser runtime exceptions')
   console.log(JSON.stringify({ status: 'passed', checks: results, isolated: true }, null, 2))
 } catch (error) {
-  console.error(JSON.stringify({ status: 'failed', completed: results, error: error.message }, null, 2))
+  diagnostic.error = error.message
+  diagnostic.runtimeExceptions = failures
+  diagnostic.serverLog = serverError.slice(-4000)
+  try {
+    if (diagnosticEvaluate) diagnostic.page = await diagnosticEvaluate('({url:location.href,title:document.title,readyState:document.readyState,text:document.body?.innerText?.slice(0,5000),scripts:[...document.scripts].map(s=>s.src)})')
+  } catch { diagnostic.page = { unavailable: true } }
+  mkdirSync(artifactDirectory, { recursive: true })
+  writeFileSync(path.join(artifactDirectory, 'failure.json'), JSON.stringify(diagnostic, null, 2))
+  try {
+    if (diagnosticCommand) {
+      const screenshot = await diagnosticCommand('Page.captureScreenshot', { format: 'png' })
+      writeFileSync(path.join(artifactDirectory, 'failure.png'), Buffer.from(screenshot.data, 'base64'))
+    }
+  } catch { /* diagnostics must not replace the actual test failure */ }
+  console.error(JSON.stringify({ status: 'failed', completed: results, ...diagnostic }, null, 2))
   process.exitCode = 1
 } finally {
   socket?.close()

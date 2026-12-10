@@ -21,3 +21,4 @@ backend/instance/
 *.pem
 *.pfx
 coverage.xml
+/test-results/
