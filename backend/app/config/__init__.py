@@ -9,6 +9,7 @@ class DevelopmentConfig:
     SQLALCHEMY_BINDS = {"cases": "sqlite:///cases.db"}
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SECRET_KEY = os.environ.get("SECRET_KEY")
+    CASE_ENCRYPTION_KEY = os.environ.get("CASE_ENCRYPTION_KEY")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     MAX_CONTENT_LENGTH = 1024 * 1024

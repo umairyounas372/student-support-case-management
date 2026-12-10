@@ -4,7 +4,7 @@ COM7033 Secure Software Development assessment. Target submission: 14 December 2
 
 ## Current status
 
-Authentication milestone: modular Flask login/logout, password change, current-account checks, role guard, identity audit events and a React login workspace. Case workflows, account-management CRUD, full audit review and case encryption remain unimplemented. Use synthetic data only.
+Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Account-management CRUD, archive/delete controls, full audit review and production deployment remain outstanding. Use synthetic data only.
 
 ## Structure
 
@@ -74,3 +74,7 @@ These are proposed designs. Account/case features and their security tests remai
 ## Authentication setup
 
 See [local authentication guide](docs/deployment/local-auth-setup.md) for account provisioning and startup. No default credentials are included.
+
+## Case workflow
+
+See [case workflow guide](docs/deployment/case-workflow.md) for the synthetic student/admin/staff demonstration.

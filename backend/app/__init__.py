@@ -35,8 +35,11 @@ def create_app(config=DevelopmentConfig, overrides=None):
     from .modules.auth.routes import auth_bp
     from .modules.users.routes import users_bp
     from .cli import register_commands
+    from .security.encryption import configure_encryption
+    from .modules.cases.routes import cases_bp
 
     db.init_app(app)
+    configure_encryption(app)
     login_manager.init_app(app)
     app.before_request(enforce_session)
     csrf.init_app(app)
@@ -44,6 +47,7 @@ def create_app(config=DevelopmentConfig, overrides=None):
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(users_bp, url_prefix="/api/admin")
+    app.register_blueprint(cases_bp, url_prefix="/api/cases")
     register_http(app)
     register_commands(app)
     return app

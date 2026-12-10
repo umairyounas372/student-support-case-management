@@ -1,6 +1,7 @@
 """Isolated databases and real CSRF validation for authentication integration tests."""
 
 import pytest
+from cryptography.fernet import Fernet
 
 from app import create_app
 from app.extensions import db
@@ -16,6 +17,7 @@ def app(tmp_path, request):
         "SQLALCHEMY_DATABASE_URI": f"sqlite:///{(tmp_path / 'identity.db').as_posix()}",
         "SQLALCHEMY_BINDS": {"cases": f"sqlite:///{(tmp_path / 'cases.db').as_posix()}"},
         "RATELIMIT_ENABLED": False,
+        "CASE_ENCRYPTION_KEY": Fernet.generate_key(),
     }
     config.update(getattr(request, "param", {}))
     app = create_app(overrides=config)

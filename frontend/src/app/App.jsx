@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import LoginPage from '../features/auth/LoginPage'
 import ChangePassword from '../features/auth/ChangePassword'
-import AccountHome from '../features/auth/AccountHome'
+import CaseWorkspace from '../features/cases/CaseWorkspace'
 import { api } from '../services/api'
 
 export default function App() {
@@ -10,6 +10,10 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const expired = useCallback(() => {
+    setUser(null)
+    setNotice('Your session ended. Please sign in again.')
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -43,7 +47,7 @@ export default function App() {
         ? <LoginPage notice={notice} onLogin={value => { setUser(value); setError(''); setNotice('') }} />
         : user.must_change_password
           ? <ChangePassword onComplete={message => { setUser(null); setNotice(message) }} />
-          : <AccountHome user={user} />}
+          : <CaseWorkspace user={user} onExpired={expired} />}
     </main>
     <footer>Student Support Service <span>Private support. Clear next steps.</span></footer>
   </>

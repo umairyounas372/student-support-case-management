@@ -37,12 +37,12 @@ cd D:\Assignment\frontend
 npm run dev
 ```
 
-Open the URL Vite prints, normally http://localhost:5173. An already running Vite session should refresh automatically. Sign in using a provisioned account. Workspaces currently explain that case features are not available yet; no case metrics or fabricated records are displayed.
+Open the URL Vite prints, normally http://localhost:5173. An already running Vite session should refresh automatically. Sign in using a provisioned account. The workspace supports requests, assignment, status changes, messages and private notes. See case-workflow.md for the role-by-role demonstration.
 
 ## Security behaviour and limitations
 
 - Development creates a persistent random signing key in backend/instance/.session-key, excluded from Git. Protect that directory. Production requires an explicit private SECRET_KEY (minimum 32 characters); never reuse the development key.
-- Identity data is in identity.db. The cases bind is configured separately, but case tables and encrypted fields are not implemented in this milestone.
+- Identity data is in identity.db. Encrypted support content is stored in cases.db with same-store case audit events. Development persists a separate encryption key in backend/instance/.case-key; back it up separately and never commit it.
 - Login is CSRF-protected. Five failed account attempts within 15 minutes throttle that account; source requests are bounded too. Rate limits are process-local and reset on restart in development.
 - Idle expiry is 30 minutes, absolute expiry eight hours. Every authenticated request checks the current active account and security version. Logout invalidates all sessions for that account, including replayed old signed cookies.
 - Role checks run on Flask, not just React. /api/admin/access demonstrates administrator-only access; account CRUD remains outstanding.

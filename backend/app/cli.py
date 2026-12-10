@@ -14,7 +14,7 @@ def register_commands(app):
     def init_db():
         """Create registered tables; never erase existing data."""
         db.create_all()
-        click.echo("Identity schema initialised. Case tables will follow in their own milestone.")
+        click.echo("Identity and case schemas initialised; existing records preserved.")
 
     @app.cli.command("create-user")
     @click.option("--login", prompt=True)

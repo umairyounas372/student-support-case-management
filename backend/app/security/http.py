@@ -7,6 +7,7 @@ from werkzeug.exceptions import HTTPException
 
 from ..extensions import db
 from ..modules.auth.validation import InputError
+from .encryption import ProtectedDataError
 
 
 def register_http(app):
@@ -18,10 +19,15 @@ def register_http(app):
     def csrf_error(error):
         return jsonify(error="Security token expired or invalid. Refresh and try again."), 400
 
+    @app.errorhandler(ProtectedDataError)
+    def protected_data_error(error):
+        current_app.logger.error("Protected record cannot be read; operator review required.")
+        return jsonify(error="This record is unavailable. Contact your administrator."), 503
+
     @app.errorhandler(HTTPException)
     def http_error(error):
         response = error.get_response()
-        response.data = current_app.json.dumps({"error": error.name})
+        response.data = current_app.json.dumps({"error": error.description if error.code == 409 else error.name})
         response.content_type = "application/json"
         return response
 
