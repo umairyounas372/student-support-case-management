@@ -1,0 +1,60 @@
+# Student Support Case Management System
+
+COM7033 Secure Software Development assessment. Target submission: 14 December 2026 (extension reported by student).
+
+## Current status
+
+Development foundation only: React starter, modular Flask factory, CSRF extension and a public health endpoint. Authentication, permissions, case workflows, auditing and encryption are not implemented yet. Do not use real student information.
+
+## Structure
+
+- `backend/app/config`: application configuration.
+- `backend/app/extensions`: extension instances.
+- `backend/app/modules`: feature blueprints; each future feature separates routes, validation and business services as needed.
+- `backend/app/models`, `security`, `utils`: persistence, shared security and utilities.
+- `backend/tests`: unit and integration tests.
+- `frontend/src`: React application, feature modules and shared UI.
+- `docs`: requirements, planning, design, security, testing, deployment and evaluation evidence.
+- `tests/e2e`: future complete browser workflow tests.
+- `scripts`: developer automation.
+
+## Local development (PowerShell)
+
+From the project root, start the backend:
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m flask --app wsgi run --host 127.0.0.1 --port 5000
+```
+
+From a second terminal at the project root:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite forwards `/api` requests to `http://127.0.0.1:5000`. The API health endpoint is `/api/health`. Production serving of the React build is not configured yet.
+
+Install backend dependencies into a virtual environment using `backend/requirements.txt`. It records the installed environment for reproducibility. SQLite is included with Python.
+
+## Checks
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m pytest
+cd ..\frontend
+npm run lint
+npm run build
+```
+
+## Development practice
+
+Use `main` for reviewed working milestones and `feature/<description>` branches for subsequent changes. Commit real increments with descriptive messages. Local commits must eventually be pushed to the student's GitHub repository; no remote is configured yet.
+
+Secrets, local databases, environments and generated dependencies are excluded from Git. The example environment file is documentation only; automatic loading from the root is not configured. Production must use HTTPS, secure cookies, private secrets and deployment-specific configuration.
+
+## AI assistance
+
+See `docs/ai-use.md`. The student must review, understand, test and accurately acknowledge assistance in accordance with the assessment brief.
