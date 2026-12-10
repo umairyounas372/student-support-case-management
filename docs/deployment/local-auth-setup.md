@@ -1,0 +1,64 @@
+# Local authentication setup
+
+Run PowerShell from D:\Assignment. Use synthetic account details only. Dependencies are already installed in .venv and frontend/node_modules; a fresh machine must install backend/requirements.txt and run npm ci in frontend first.
+
+## Initialise and provision
+
+```powershell
+cd D:\Assignment\backend
+..\.venv\Scripts\python.exe -m flask --app wsgi init-db
+..\.venv\Scripts\python.exe -m flask --app wsgi create-user --login support.admin --name "Demo Administrator" --role admin
+```
+
+The command prompts twice for a password with input hidden. Use 15-128 characters; do not send the password in chat or save it in Git. No default accounts/passwords are supplied. The CLI requires trusted host access and is not a public registration endpoint.
+
+Optional synthetic student and staff accounts:
+
+```powershell
+..\.venv\Scripts\python.exe -m flask --app wsgi create-user --login demo.student --name "Demo Student" --role student --student-number DEMO001 --course Computing --temporary
+..\.venv\Scripts\python.exe -m flask --app wsgi create-user --login demo.staff --name "Demo Staff" --role staff --temporary
+```
+
+Temporary accounts must replace their password through the UI and sign in again. Administrator-assisted reset, role management and deactivation UI/API are not implemented yet.
+
+## Start both services
+
+Backend terminal:
+
+```powershell
+cd D:\Assignment\backend
+..\.venv\Scripts\python.exe -m flask --app wsgi run --host 127.0.0.1 --port 5000
+```
+
+Frontend terminal:
+
+```powershell
+cd D:\Assignment\frontend
+npm run dev
+```
+
+Open the URL Vite prints, normally http://localhost:5173. An already running Vite session should refresh automatically. Sign in using a provisioned account. Workspaces currently explain that case features are not available yet; no case metrics or fabricated records are displayed.
+
+## Security behaviour and limitations
+
+- Development creates a persistent random signing key in backend/instance/.session-key, excluded from Git. Protect that directory. Production requires an explicit private SECRET_KEY (minimum 32 characters); never reuse the development key.
+- Identity data is in identity.db. The cases bind is configured separately, but case tables and encrypted fields are not implemented in this milestone.
+- Login is CSRF-protected. Five failed account attempts within 15 minutes throttle that account; source requests are bounded too. Rate limits are process-local and reset on restart in development.
+- Idle expiry is 30 minutes, absolute expiry eight hours. Every authenticated request checks the current active account and security version. Logout invalidates all sessions for that account, including replayed old signed cookies.
+- Role checks run on Flask, not just React. /api/admin/access demonstrates administrator-only access; account CRUD remains outstanding.
+- APP_ENV=production selects production configuration and refuses missing/short secrets or memory-only rate-limit storage. Deployment needs a supported shared storage service, TLS/reverse proxy, restricted host access and further testing. This is not a production-ready deployment guide.
+- Root .env.example is descriptive; root .env is not automatically loaded. Set environment variables explicitly. Do not run with debug enabled for sensitive data.
+- Signed session cookies are not encrypted and contain IDs/version/time metadata only, never passwords or disclosures.
+- API response headers are applied by Flask; final static frontend CSP and reverse proxy headers still require deployment configuration.
+
+## Verify
+
+```powershell
+cd D:\Assignment\backend
+..\.venv\Scripts\python.exe -m pytest -q
+cd ..\frontend
+npm run lint
+npm run build
+```
+
+Browser acceptance still needs sign-in, refresh, temporary-password change, sign-out, keyboard navigation and mobile layout checks. Do not equate backend tests with end-to-end browser coverage.

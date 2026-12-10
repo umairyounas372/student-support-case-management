@@ -7,3 +7,5 @@ This is a working disclosure, not a claim that all work was independently author
 2026-12-10: ChatGPT/Codex drafted the requirements specification, acceptance criteria, preliminary threat/control links, data classification and role permissions. These are planning documents requiring student review; they do not claim implementation or test completion.
 
 2026-12-10: ChatGPT/Codex drafted the architecture, trust boundaries, database design, authentication policy and STRIDE risk register, consulting official Microsoft, SQLite and cryptography documentation. These are design proposals, not evidence of implemented controls. Student review and future test evidence remain required.
+
+2026-12-10: ChatGPT/Codex generated the authentication models, services, validation, CLI provisioning, CSRF/session and role checks, safe API errors, React login/password-change/workspace components, backend tests and local setup instructions. Official Flask-Login, Flask-WTF and Flask-Limiter documentation informed implementation. Tests and build results are recorded separately; browser acceptance is not implied.

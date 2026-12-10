@@ -4,7 +4,7 @@ COM7033 Secure Software Development assessment. Target submission: 14 December 2
 
 ## Current status
 
-Development foundation only: React starter, modular Flask factory, CSRF extension and a public health endpoint. Authentication, permissions, case workflows, auditing and encryption are not implemented yet. Do not use real student information.
+Authentication milestone: modular Flask login/logout, password change, current-account checks, role guard, identity audit events and a React login workspace. Case workflows, account-management CRUD, full audit review and case encryption remain unimplemented. Use synthetic data only.
 
 ## Structure
 
@@ -70,3 +70,7 @@ See [requirements](docs/requirements/requirements.md) and [role permissions](doc
 - [STRIDE threat model](docs/security/threat-model.md)
 
 These are proposed designs. Account/case features and their security tests remain to be implemented.
+
+## Authentication setup
+
+See [local authentication guide](docs/deployment/local-auth-setup.md) for account provisioning and startup. No default credentials are included.
