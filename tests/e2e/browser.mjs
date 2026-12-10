@@ -55,7 +55,7 @@ try {
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync',
     '--disable-crash-reporter', '--disable-breakpad', '--disable-crashpad-for-testing', '--noerrdialogs',
     '--no-proxy-server', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
-    '--remote-allow-origins=http://localhost', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
+    '--remote-allow-origins=http://localhost', base], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
   chrome.stderr.on('data', chunk => { browserError += chunk })
   chrome.on('error', error => { failures.push(error.message) })
   const activePort = path.join(profile, 'DevToolsActivePort')
@@ -63,8 +63,12 @@ try {
     if (chrome.exitCode !== null) throw new Error(`Isolated browser exited (${chrome.exitCode}): ${browserError.slice(-1200)}`)
     return existsSync(activePort) && readFileSync(activePort, 'utf8').split('\n')[0]
   }, 'headless browser')
-  const targets = await (await fetch(`http://127.0.0.1:${debuggingPort}/json/list`)).json()
-  const target = targets.find(item => item.type === 'page')
+  // Attach to the application target, not a transient startup/about:blank tab.
+  // Launching the URL directly avoids a competing Page.navigate during startup.
+  const target = await until(async () => {
+    const targets = await (await fetch(`http://127.0.0.1:${debuggingPort}/json/list`)).json()
+    return targets.find(item => item.type === 'page' && item.url?.startsWith(base + '/'))
+  }, 'application browser target')
   socket = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }) })
   let sequence = 0
@@ -128,9 +132,9 @@ try {
   await command('Log.enable')
   await command('Network.enable')
   await command('Page.enable')
-  const navigation = await command('Page.navigate', { url: base })
-  if (navigation.errorText) throw new Error(`Application navigation failed: ${navigation.errorText}`)
   await command('Page.bringToFront')
+  diagnostic.phase = 'waiting for application document'
+  await until(() => evaluate(`location.origin === ${JSON.stringify(base)} && document.readyState !== 'loading'`), 'application document readiness')
   await login('student')
   await evaluate("document.querySelector('.profile-trigger').click()")
   await hasText('E2E001')
