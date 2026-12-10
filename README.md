@@ -62,3 +62,11 @@ See `docs/ai-use.md`. The student must review, understand, test and accurately a
 ## Requirements baseline
 
 See [requirements](docs/requirements/requirements.md) and [role permissions](docs/requirements/permissions.md). These specify planned behaviour; the current application remains the development foundation.
+
+## Design baseline
+
+- [Architecture and trust boundaries](docs/design/architecture.md)
+- [Database design](docs/design/database.md)
+- [STRIDE threat model](docs/security/threat-model.md)
+
+These are proposed designs. Account/case features and their security tests remain to be implemented.

@@ -72,3 +72,5 @@ Proposed design choices: admin-provisioned accounts; staff restricted to assigne
 Out of initial scope: attachments, email/SMS delivery, SSO, AI triage and medical advice.
 
 Before implementation specify password/session/recovery policies, deletion eligibility and linked-record handling, cross-database consistency and encryption-key recovery. Prototype deletion uses synthetic records only. Operational retention needs university policy. These are unresolved design details, not completed controls.
+
+Design follow-up: see ../design/architecture.md for the proposed authentication/session policy, ../design/database.md for deletion and cross-store consistency rules, and ../security/threat-model.md for specific threats and planned verification. These refine the baseline; university operational retention/reset policy remains unresolved.
