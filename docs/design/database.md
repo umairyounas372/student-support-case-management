@@ -1,34 +1,36 @@
 # Database design
 
-10 December 2026 | Proposed schema; no databases or migrations created yet.
+10 December 2026 | Implemented SQLAlchemy schema, reconciled with backend/app/models/user.py and case.py.
 
 ## Physical stores and tables
 
-Files reside under backend/instance, outside public assets and Git. UUID identifiers reduce accidental enumeration but are not access controls. Store UTC timestamps and validate/normalise display on the client. Enable SQLite foreign keys for each connection; define indexes for scoped lists. Use ORM migrations or a versioned initialisation command before feature delivery.
+Files reside under backend/instance, outside public assets and Git. UUID identifiers reduce accidental enumeration but are not access controls. Models generate UTC timestamps. SQLite foreign keys are enabled on connection; actual indexes are described below. The implemented flask init-db command calls db.create_all(): it creates missing tables, including the additive audit-details table, without deleting existing records. It is not a versioned migration framework and cannot upgrade arbitrary existing table columns or constraints. Such changes need a separately reviewed migration and backup.
 
 | Store/table | Key fields | Constraints and sensitivity |
 | --- | --- | --- |
-| identity.db / users | id, login, password_hash, full_name, student_number, course, role, is_active, security_version, must_change_password, created_at, updated_at, version | Unique normalised login and non-null student number when present; role allowlist; student accounts require course/student number; no plaintext password; confidential PII |
-| identity.db / identity_audit_events | id, occurred_at, actor_id_snapshot, action, target_id_snapshot, outcome, correlation_id | Security/account events; no passwords, tokens or free-text disclosures; snapshot IDs are not cascading foreign keys |
-| cases.db / cases | id, student_id, assigned_staff_id, category, status, description_ciphertext, created_at, updated_at, closed_at, archived_at, version | Student ID required, assignment nullable until work begins; category/status allowlists; encrypted description; optimistic version check |
-| cases.db / messages | id, case_id, author_id, body_ciphertext, created_at | Required local FK to case; immutable post; encrypted public-message envelope |
+| identity.db / users | id, login, password_hash, full_name, student_number, course, role, is_active, security_version, must_change_password, created_at | Unique normalised login and student number when present; role allowlist; student accounts require course/student number; scrypt hash; security_version also guards account edits; no separate version or updated_at column |
+| identity.db / identity_audit_events | id, occurred_at, actor_id_snapshot, action, target_id_snapshot, outcome | Security/account events; no passwords, tokens or free-text disclosures; snapshot IDs are not cascading foreign keys; no correlation_id column |
+| cases.db / support_cases | id, student_id, assigned_staff_id, category, status, description_ciphertext, created_at, updated_at, closed_at, archived_at, version | Student ID required, assignment nullable until work begins; category/status allowlists; encrypted description; optimistic version check |
+| cases.db / case_messages | id, case_id, author_id, body_ciphertext, created_at | Required local FK to support_cases.id with ON DELETE CASCADE; immutable post; encrypted public-message envelope |
 | cases.db / internal_notes | id, case_id, author_id, body_ciphertext, created_at | Required local FK; separate table prevents accidental mixing with public messages; encrypted note envelope |
-| cases.db / case_audit_events | id, occurred_at, actor_id_snapshot, action, target_id_snapshot, outcome, correlation_id | Minimal case/security events; no note/message/description content; preserve event after target deletion |
+| cases.db / case_audit_events | id, occurred_at, actor_id_snapshot, action, target_id_snapshot, outcome | Minimal case/security events; no note/message/description content; preserve event after target deletion; no correlation_id column |
+| cases.db / case_audit_details | event_id, actor_role, status_before, status_after, staff_before, staff_after, archived_before, archived_after, entry_id, entry_kind | event_id is both PK and local FK to case_audit_events.id; optional one-to-one event context; state snapshots and logical content references only; no plaintext content |
 
 Identity audit events support account mutations within the identity transaction. Case audit events support case mutations within the case transaction. The administrator audit endpoint merges read-only results from both stores using UTC time and a stable (store, ID) tie-breaker. It does not promise a globally serialised event sequence. Use bounded filters/pagination.
 
 ```mermaid
 erDiagram
-    CASES ||--o{ MESSAGES : contains
-    CASES ||--o{ INTERNAL_NOTES : contains
-    CASES {
+    SUPPORT_CASES ||--o{ CASE_MESSAGES : contains
+    SUPPORT_CASES ||--o{ INTERNAL_NOTES : contains
+    CASE_AUDIT_EVENTS ||--o| CASE_AUDIT_DETAILS : contextualises
+    SUPPORT_CASES {
         string id PK
         string student_id
         string assigned_staff_id
         string description_ciphertext
         int version
     }
-    MESSAGES {
+    CASE_MESSAGES {
         string id PK
         string case_id FK
         string author_id
@@ -42,7 +44,9 @@ erDiagram
     }
 ```
 
-Users live in another file: case.student_id, assigned_staff_id and author_id are logical references, not enforceable cross-file foreign keys. Audit targets are historical references. Do not present these links as ordinary SQL foreign keys.
+Users live in another file: support_cases.student_id, assigned_staff_id and message/note author_id are logical references, not enforceable cross-file foreign keys. Audit targets and audit-detail entry/staff IDs are historical or logical references, not foreign keys to live cases, content or users. Their absence after deletion must not cascade away the minimal audit context. Do not present these links as ordinary SQL foreign keys.
+
+Audit details are optional for older events. Legacy records are not backfilled by guessing message links or previous states. New details capture the actor's role at event time; displayed account names are resolved from current profiles. The administrator-only detail endpoint checks exact content references and decrypts the original request/message/note on demand; it does not duplicate plaintext into audit tables. Once content is deleted, the detail response reports its unavailability while minimal event context remains. Detail responses are no-store, and review writes an identity audit event.
 
 ## Transaction and concurrency rules
 
@@ -64,6 +68,8 @@ Users with case/message/note references are deactivated rather than deleted. An 
 
 Use a maintenance window that stops writes and take a matched backup of both stores using the SQLite backup API; do not copy independently changing live files. Back up keys separately with restricted access. Restore both files to staging, verify reference integrity, run tests and then resume service. A missing file or key must fail recovery rather than silently create empty production data. Document recovery results instead of assuming them.
 
-Indexes: users.login/student_number; cases(student_id, updated_at), cases(assigned_staff_id, status, updated_at), cases(archived_at); messages/notes(case_id, created_at); audit(occurred_at, id). Paginate lists and avoid decrypting all records to populate dashboards. Full-text search of encrypted descriptions is out of scope. SQLite write contention is a documented scaling limit.
+Implemented indexes/constraints: unique users.login and student_number; support_cases(student_id, updated_at) and support_cases(assigned_staff_id, status); case_messages.case_id and internal_notes.case_id; occurred_at indexes on both audit tables; primary keys on every entity and case_audit_details.event_id. Composite staff/status/updated_at, archive-time, message/time and audit-time/ID indexes from the original proposal are not all present and must not be claimed as implemented. Lists and timelines are paginated. Full-text search of encrypted descriptions is out of scope. SQLite write contention is a documented scaling limit.
+
+Verification: the 84-test backend suite passed on 10 December 2026, including ciphertext/context rejection, scoped access, stale-edit conflicts, local audit rollback, archive/deletion constraints and audit-detail legacy/deleted-content handling. Matched two-store restore, file ACL verification, key rotation and multi-process stress remain outstanding. The current CLI provides init-db and create-user, not backup/restore or rotation commands.
 
 Reference: [SQLite atomic commit](https://www.sqlite.org/atomiccommit.html). This project intentionally avoids relying on multi-file atomicity through independent ORM connections.

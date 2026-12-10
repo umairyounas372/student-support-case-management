@@ -1,6 +1,6 @@
 # Architecture and trust boundaries
 
-10 December 2026 | Proposed design, not implemented controls.
+10 December 2026 | Implemented prototype architecture, with deployment proposals explicitly distinguished below.
 
 ## Components and data flows
 
@@ -21,7 +21,7 @@ flowchart TD
     K -->|"TB-03: startup configuration"| A
 ```
 
-The diagram shows the proposed deployment. Development uses Vite's /api proxy to Flask on loopback; it does not provide production HTTPS. Final same-origin deployment serves built React assets and /api through a reverse proxy to Waitress. No permissive cross-origin configuration is required. Trust forwarded headers only from the explicitly configured proxy.
+The browser, Flask modules, services, two SQLite stores and encryption configuration are implemented. The HTTPS reverse proxy in the diagram is a deployment proposal, not a verified running component. Development uses Vite's /api proxy to Flask on loopback; it does not provide production HTTPS. The intended same-origin deployment serves built React assets and /api through a reverse proxy to Waitress. Static serving, TLS and proxy configuration remain to be implemented and verified. No permissive cross-origin configuration is required. Trust forwarded headers only from an explicitly configured proxy.
 
 | Boundary | Untrusted input or access | Required controls | Requirement links |
 | --- | --- | --- | --- |
@@ -35,9 +35,9 @@ Role and record checks are additional logical boundaries inside Flask: authentic
 ## Module responsibilities
 
 - auth: login/logout, current user, CSRF bootstrap, session checks.
-- users: administrator provisioning, roles, activation and account security version.
-- cases: case workflow, assignment, public messages and staff notes.
-- audit: restricted read-only event review and sanitised event writing.
+- users: administrator provisioning, profile/role/active-state updates, password reset, security-version invalidation, last-active-admin protection and guarded synthetic account deletion.
+- cases: scoped case workflow, assignment, public messages, staff notes, optimistic version checks, archive/restore and guarded synthetic case deletion.
+- audit: administrator-only merged event review and expandable event details. Successful mutations write sanitised events in their local database transaction. Detail reads are themselves audited.
 - models: ORM persistence definitions; security: shared permission/encryption helpers.
 - React features: corresponding pages/forms; shared API service: cookies, CSRF and safe error handling.
 
@@ -45,9 +45,9 @@ Routes handle HTTP; services enforce business rules and transaction boundaries; 
 
 ## Authentication baseline
 
-Proposed policy: admin-provisioned accounts; no public registration or automatic password recovery. Bootstrap the first admin using an interactive CLI, never a committed default password. Admin-assisted reset requires identity verification outside this prototype and a one-use temporary credential with forced password change. Reset, role changes and deactivation increment an account security version, invalidating existing sessions on the next request.
+Implemented policy: admin-provisioned accounts; no public registration or automatic password recovery. Bootstrap the first admin using the interactive create-user CLI, never a committed default password. Admin-assisted reset requires administrator password reauthentication, sets a temporary password and forces password change before normal application use. It is not an expiring single-use reset-token mechanism. Identity verification and secure delivery of the temporary password remain operational responsibilities outside this prototype. Account updates and password reset increment the security version, invalidating existing sessions on the next request.
 
-Use Flask-Login with Werkzeug adaptive password hashes. Accept 15-128 character passwords, including spaces and Unicode; do not trim passwords or impose arbitrary composition rules. Do not persist plaintext passwords. Use generic failures and limit login attempts by account and source. Set an initial policy of five failed attempts per account per 15 minutes plus source throttling; avoid a permanent lockout. Review usability in tests.
+Flask-Login and Werkzeug scrypt password hashes are implemented. New passwords require 15-128 characters, including spaces and Unicode; passwords are not trimmed and no composition rules are imposed. Login accepts existing credentials up to 128 characters. Password plaintext is not persisted. Generic authentication failures and account/source throttling are implemented, including five failed account attempts per 15 minutes. Development rate limits are process-local; production refuses memory-only storage. Browser usability and production shared storage remain unverified.
 
 Session: 30-minute idle timeout and eight-hour absolute maximum, no remember-me; clear prior session state at login and logout. Store only user ID, security version and time metadata in the signed cookie, never case content; signed cookies are not encrypted storage. Production uses Secure, HttpOnly and SameSite=Lax cookies. Obtain CSRF token through a same-origin endpoint before browser mutations, including login/logout. Invalidate or rotate CSRF/session state across login. Local HTTP may disable Secure only in development.
 
@@ -55,11 +55,13 @@ Session: 30-minute idle timeout and eight-hour absolute maximum, no remember-me;
 
 Choose two SQLite files for this bounded, single-server assessment: identity.db and cases.db. This separates account material from encrypted case content and allows case/audit changes to share a transaction. Both are accessible to the service process: separation does not protect against full application/host compromise. SQLite is appropriate for a small prototype, not evidence of unlimited concurrent-write scalability. Higher scale would require a revised server database architecture and new testing; SQLite/MongoDB remains the assessment constraint.
 
-Use the cryptography Fernet API for authenticated field encryption and a distinct Flask signing key. Keys are loaded from private environment configuration and are not regenerated on each launch. Fernet protects content but reveals token creation time; metadata remains sensitive. Encrypt an envelope containing field type, record ID and text so decryption can reject valid ciphertext copied to the wrong record/field. Use MultiFernet for a documented key rotation exercise. Loss of all decryption keys means loss of recoverable content. Keep key backups separate from database backups and test recovery using synthetic data.
+The cryptography Fernet API provides authenticated field encryption with a distinct Flask signing key. Production requires explicit SECRET_KEY and CASE_ENCRYPTION_KEY configuration. Development persists local keys under backend/instance; they are excluded from Git. Startup refuses to generate a replacement case key when existing encrypted cases are present. Fernet protects content but reveals token creation time; metadata remains sensitive. Encrypted envelopes bind text to a record ID and field context; tampering and cross-record/field swaps are covered by tests. The current implementation uses one Fernet key, not MultiFernet: key-ring support and a rotation exercise remain future work. Loss of all decryption keys means loss of recoverable content. Separate protected key backups and matched-store recovery still need a synthetic-data exercise.
 
 ## Decisions and residual limitations
 
-No application implementation is changed by these documents. Before real deployment obtain university retention/identity-verification policies. A compromised administrator can read authorised plaintext; a compromised host can read process keys. File separation and field encryption cannot remove these risks. External audit retention and managed key storage are future improvements.
+Verification on 10 December 2026: 84 backend tests passed; frontend ESLint and production build passed. These checks do not establish browser acceptance, accessibility, production readiness or full threat coverage. See ../testing/requirements-traceability.md and the milestone test reports for evidence and qualifications.
+
+Before real deployment obtain university retention/identity-verification policies. Synthetic deletion is disabled by default and always disabled in production. Separate stores leave a documented in-flight identity/case race; local version checks do not provide cross-store serialisability. Audit detail context stores event-time roles and state changes without copying sensitive content: exact content is decrypted on authorised review, legacy events are not guessed, and deleted content is unavailable. A compromised administrator can read authorised plaintext; a compromised host can read process keys and alter local audit records. External audit retention and managed key storage are future improvements.
 
 References consulted 10 December 2026:
 - [cryptography Fernet documentation](https://cryptography.io/en/latest/fernet/)

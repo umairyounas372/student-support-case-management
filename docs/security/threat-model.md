@@ -1,6 +1,6 @@
 # STRIDE threat model and risk register
 
-10 December 2026 | Design-stage analysis. Mitigations are planned, not verified. Boundaries are defined in ../design/architecture.md. STRIDE categories follow [Microsoft's threat modelling guidance](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats).
+10 December 2026 | STRIDE register reconciled with the implemented prototype and backend test evidence. Deployment and operational controls remain partly unverified. Boundaries are defined in ../design/architecture.md. STRIDE categories follow [Microsoft's threat modelling guidance](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats).
 
 Assets: credentials, identity information, sensitive disclosures, case metadata, notes, encryption/signing keys, audit evidence and availability. Actors: unauthenticated attacker, malicious student/staff member, compromised administrator, host operator and dependency attacker. Business links BN-01 to BN-05 and requirement links refer to ../requirements/requirements.md.
 
@@ -27,6 +27,29 @@ Risk rubric: likelihood and impact each 1 (low), 2 (medium), 3 (high); product 1
 
 Assigned-case staff access reduces unnecessary disclosure but needs administrator assignment and absence cover. Administrator oversight improves case handling but concentrates privilege. Encryption limits damage from a case-file-only leak but reduces search functionality and creates key recovery obligations. Two SQLite files separate data concerns but introduce reference/race complexity; see database.md. Local transactional audit supports accountability but is not tamper-proof against host administrators.
 
-All risks currently remain unverified. No target residual score is an accepted production risk. T-01 and T-14 remain high even under the proposed controls: assess MFA/SSO and managed secrets before real deployment. Record actual test results under docs/testing, then revise likelihood, impact, limitations and risk ownership in docs/evaluation. University stakeholders must decide operational acceptance; the student can only evaluate the prototype.
+The register above retains the original initial and target residual scores for traceability. They are design estimates, not measured post-test scores or accepted production risks. Several application mitigations are implemented and tested, as mapped below; remaining deployment and operational gaps prevent treating the target scores as achieved. T-01 and T-14 remain high even under the target controls: assess MFA/SSO and managed secrets before real deployment. Record a final evidence-based risk evaluation under docs/evaluation; university stakeholders must decide operational acceptance.
+
+## Current implementation and verification
+
+Verification baseline on 10 December 2026: **84 backend tests passed**, frontend ESLint passed and production build passed. Test evidence is located in backend/tests and ../testing/requirements-traceability.md. A passing suite does not mean every threat or proposed verification step is covered.
+
+| Threat | Implemented mitigation and existing evidence | Outstanding verification or limitation |
+| --- | --- | --- |
+| T-01 | scrypt hashes, generic failures and account/source throttling; test_auth covers storage and sixth failed account attempt | Shared production throttling, browser acceptance and MFA/SSO evaluation |
+| T-02 | Active-account/security-version checks and idle/absolute expiry; auth and administration tests cover revoked/replayed sessions | Concurrent in-flight requests across the separate stores and multi-process behaviour |
+| T-03 | CSRF middleware for browser mutations; auth/case tests reject missing or invalid tokens | Explicit administrator mutation negative/browser coverage and production cookie verification |
+| T-04 | Field allowlists, ORM queries, bounded validation and model constraints; validation/case/admin regression tests | Broader fuzzing and browser injection acceptance; no claim of exhaustive injection testing |
+| T-05 | Conditional version writes and same-store mutation/audit transactions; stale-edit and audit-failure rollback tests | Multi-process contention and load; no cross-store atomicity |
+| T-06 | Transactional minimal audit writes, admin-only event/detail review and exact non-content context; administration/audit-detail tests | Local host operators can alter records; external retention/integrity controls and broader failure-path completeness |
+| T-07 | Server-side ownership/assignment scopes and reassignment checks; cross-student/staff and inactive-account tests | Multi-browser role-switch/reassignment acceptance and the in-flight revocation race |
+| T-08 | Separate encrypted notes and restricted response paths; case/audit-detail tests check role boundaries and exact note resolution | Browser confirmation that students never see staff notes; admins deliberately retain oversight access |
+| T-09 | Fernet envelopes bind record/field context; plaintext absence, tampering and ciphertext-relocation tests | File ACL review and matched backup/restore; identity data and case metadata are not field-encrypted |
+| T-10 | React text rendering, bounded input, sanitised errors/audit fields and API response headers; relevant auth/case/audit tests | Stored-script browser tests, broader log review and production static-asset CSP/header checks |
+| T-11 | Request-size configuration, bounded pagination, throttling and safe errors; pagination/throttling tests | Explicit oversized-request tests, realistic contention/load and infrastructure controls |
+| T-12 | Persistent development case key, missing-key protection for populated stores and explicit production-key requirement; test_encryption_setup | No backup/restore tooling or MultiFernet key-ring/rotation implementation; recovery and rotation exercises outstanding |
+| T-13 | Server-side admin routes, session version revocation and protected account updates; auth/admin/audit-detail access tests | Browser acceptance, host privilege review and multi-process stress |
+| T-14 | Dependency manifests/locks, ignored secrets and fail-closed production settings; build/lint/configuration checks | Dependency vulnerability review, clean installation, least-privilege host checks, TLS and managed secrets |
+
+Audit detail review intentionally permits authorised administrators to decrypt exact live request/message/note content on demand. Such plaintext is not copied into event/context storage. Legacy events do not invent historical links; deleted content stays unavailable. Current account labels are not immutable historical name snapshots. These behaviours are covered in integration/test_audit_details.py and do not make local logs tamper-proof.
 
 Open operational decisions: real retention/deletion eligibility, identity verification for reset, deployment operator, recovery objective and privacy governance. Use synthetic data until those decisions exist. No legal compliance claim is made.

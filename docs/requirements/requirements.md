@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 0.1 | 10 December 2026 | Planning baseline: requirements are not implemented features.
+Version 0.2 | 10 December 2026 | Requirements baseline reconciled with the implemented prototype and current verification evidence.
 
 ## Sources and business objectives
 
@@ -12,7 +12,7 @@ Explicit constraints: Python/Flask, SQLite or MongoDB, SSDLC evidence, STRIDE, t
 
 ## Functional requirements and acceptance criteria
 
-All criteria below are planned checks, not passed tests. See permissions.md for access scope.
+The criteria below remain the acceptance baseline. FR-01 to FR-12 now have prototype implementations and backend regression coverage; this does not mean every acceptance criterion is fully verified. See permissions.md for access scope and ../testing/requirements-traceability.md for per-requirement evidence and outstanding checks.
 
 | ID | Requirement | Business link | Acceptance criterion |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Proposed transitions: New -> In Progress; In Progress -> Awaiting Student or Clo
 
 ## Security requirements and preliminary STRIDE links
 
-A full threat model and trust-boundary diagram follow in the design stage.
+The threat model and trust-boundary diagram exist in ../security/threat-model.md and ../design/architecture.md. The controls below state requirements; implemented and outstanding portions are distinguished in the traceability report.
 
 | ID | Control | Functional link | STRIDE category | Planned verification |
 | --- | --- | --- | --- | --- |
@@ -71,6 +71,6 @@ Proposed design choices: admin-provisioned accounts; staff restricted to assigne
 
 Out of initial scope: attachments, email/SMS delivery, SSO, AI triage and medical advice.
 
-Before implementation specify password/session/recovery policies, deletion eligibility and linked-record handling, cross-database consistency and encryption-key recovery. Prototype deletion uses synthetic records only. Operational retention needs university policy. These are unresolved design details, not completed controls.
+Password/session policies, prototype deletion eligibility, linked-record handling and cross-store limitations are now specified and implemented as described in the design and deployment guides. Passwords use scrypt; new passwords require 15-128 characters; sessions expire after 30 minutes idle or eight hours absolute. Account changes invalidate sessions through security versions. Archive/restore and confirmed synthetic deletion have backend tests; deletion remains disabled in production. Recovery procedures are described, but matched-store restore and key rotation have not been exercised. Operational retention, administrator identity verification and secure temporary-password delivery still require university policy.
 
-Design follow-up: see ../design/architecture.md for the proposed authentication/session policy, ../design/database.md for deletion and cross-store consistency rules, and ../security/threat-model.md for specific threats and planned verification. These refine the baseline; university operational retention/reset policy remains unresolved.
+Implementation follow-up: see ../design/architecture.md for implemented components and proposed deployment, ../design/database.md for the actual ORM schema and consistency limits, and ../security/threat-model.md for threats, existing evidence and remaining verification. Review on 10 December 2026: 84 backend tests passed; frontend lint and build passed. Browser acceptance, production TLS/static serving, shared throttling, recovery/rotation exercises and final clean-install/ZIP checks remain outstanding. Passing tests are not a production assurance or legal-compliance claim.
