@@ -51,10 +51,14 @@ npm run build
 
 ## Development practice
 
-Use `main` for reviewed working milestones and `feature/<description>` branches for subsequent changes. Commit real increments with descriptive messages. Local commits must eventually be pushed to the student's GitHub repository; no remote is configured yet.
+Use `main` for reviewed working milestones and `feature/<description>` branches for subsequent changes. Commit real increments with descriptive messages. Local commits must eventually be pushed to the student's GitHub repository; the repository is connected to https://github.com/umairyounas372/student-management and the initial setup was pushed by the student.
 
 Secrets, local databases, environments and generated dependencies are excluded from Git. The example environment file is documentation only; automatic loading from the root is not configured. Production must use HTTPS, secure cookies, private secrets and deployment-specific configuration.
 
 ## AI assistance
 
 See `docs/ai-use.md`. The student must review, understand, test and accurately acknowledge assistance in accordance with the assessment brief.
+
+## Requirements baseline
+
+See [requirements](docs/requirements/requirements.md) and [role permissions](docs/requirements/permissions.md). These specify planned behaviour; the current application remains the development foundation.

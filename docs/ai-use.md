@@ -3,3 +3,5 @@
 2026-12-09: OpenAI ChatGPT/Codex assisted with reading the supplied brief and scenario, planning, technology selection, environment checks, project organisation, and generating the initial Flask foundation, setup documentation and health/CSRF tests. The React starter was generated using create-vite by the student.
 
 This is a working disclosure, not a claim that all work was independently authored. Extend it as assistance continues. Preserve dated chat evidence for the assessment appendix and add the required APA reference for the tool actually used. The student must understand and validate submitted code and documentation.
+
+2026-12-10: ChatGPT/Codex drafted the requirements specification, acceptance criteria, preliminary threat/control links, data classification and role permissions. These are planning documents requiring student review; they do not claim implementation or test completion.
