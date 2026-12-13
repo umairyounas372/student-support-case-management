@@ -51,8 +51,8 @@ def encrypted_rows(connection):
     ):
         columns = "id, " + column + (", case_id" if field != "description" else "")
         for row in connection.execute(
-            f"SELECT {columns} FROM {table}"
-        ):  # nosec B608: identifiers are module-owned constants.
+            f"SELECT {columns} FROM {table}"  # nosec B608
+        ):  # Identifiers above are selected from module-owned constants.
             context = field if field == "description" else f"{field}:{row[2]}"
             yield table, column, row[0], context, row[1]
 
@@ -203,9 +203,9 @@ def rotate_case_store(database, old_keys, new_key):
                 replacement = rotation.rotate(token.encode()).decode()
                 decrypt_envelope(new, record_id, field, replacement)
                 connection.execute(
-                    f"UPDATE {table} SET {column}=? WHERE id=?",
+                    f"UPDATE {table} SET {column}=? WHERE id=?",  # nosec B608
                     (replacement, record_id),
-                )  # nosec B608: identifiers are module-owned constants; values are bound.
+                )  # Identifiers are module-owned constants; data values remain bound.
                 count += 1
             connection.commit()
         except Exception:

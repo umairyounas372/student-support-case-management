@@ -2,7 +2,7 @@
 
 Updated 13 December 2026. This report is the current evidence baseline. Earlier milestone reports retain their dated results; their outstanding-work statements describe those earlier milestones.
 
-Checks use disposable synthetic stores. The active project is D:\Umair\Student Support Case Management System; the agent verified the matching working copy in D:\Assignment. The latest remote run is user-confirmed, not independently fetched by the agent. No active-project data, keys or Git history were changed by verification.
+Checks use disposable synthetic stores. The active project is D:\Umair\Student Support Case Management System; the agent verified the matching working copy in D:\Assignment. Earlier successful remote runs were user-confirmed. New screenshots show formatting run #7 (742be39) failed at Bandit; the local correction is documented in formatting-ci-followup.md and awaits a new remote run. No active-project data, keys or Git history were changed by verification.
 
 ## Current results and provenance
 
@@ -14,11 +14,11 @@ Checks use disposable synthetic stores. The active project is D:\Umair\Student S
 | Playwright browser workflow | Agent-executed against the rebuilt frontend: **1 passed in 8.4 seconds**, workflow body 5.8 seconds; synthetic student, staff and administrator UI/API assertions remained enabled |
 | Readiness tests | Agent-executed on 13 December: **5 passed**, 0 failed |
 | Offline source guardrails | Agent-executed on 13 December: passed, no findings within the deliberately narrow check scope |
-| GitHub Actions | User confirmed the latest pushed UI update has a green tick. The checked-in workflow includes backend/coverage, frontend lint/build, guardrails, pip-audit, Bandit, frontend and E2E dependency audits, readiness and Playwright. This is user-confirmed CI success at configured thresholds; no new run ID, commit hash or scan counts are invented |
+| GitHub Actions | The earlier UI run was user-confirmed green. Subsequent formatting run #7 (742be39) failed at Bandit; later steps were skipped. Local correction passes Bandit and six targeted tests, but remote confirmation is pending. The checked-in workflow includes backend/coverage, frontend lint/build, guardrails, pip-audit, Bandit, frontend and E2E dependency audits, readiness and Playwright. This is user-confirmed CI success at configured thresholds; no new run ID, commit hash or scan counts are invented |
 | Public hosting, real Redis and host ACL verification | Not performed; current target remains localhost with synthetic data |
 | Fresh-machine setup, final ZIP and submission | Not yet verified/completed |
 
-Earlier custom Chrome/CDP failures and unavailable local scanner dependencies are historical observations. Managed Playwright replaced that runner and subsequently passed locally; CI success supersedes the earlier remote failure. Online scans were not rerun locally during this documentation review. A green configured scan does not establish absence of vulnerabilities below its threshold or outside its scope.
+See [formatting CI follow-up](formatting-ci-followup.md) for the newer static-analysis regression and its pending remote acceptance. Earlier custom Chrome/CDP failures and unavailable local scanner dependencies are historical observations. Managed Playwright replaced that runner and subsequently passed locally; CI success supersedes the earlier remote failure. Online scans were not rerun locally during this documentation review. A green configured scan does not establish absence of vulnerabilities below its threshold or outside its scope.
 
 ## Browser assertions actually exercised
 

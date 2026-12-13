@@ -35,8 +35,8 @@ def snapshot(directory):
             for table in tables:
                 key = "event_id" if table == "case_audit_details" else "id"
                 rows = connections[store].execute(
-                    f"SELECT * FROM {table} ORDER BY {key}"
-                )  # nosec B608: table/key are module-owned constants.
+                    f"SELECT * FROM {table} ORDER BY {key}"  # nosec B608
+                )  # Identifiers above are selected from module-owned constants.
                 result[table] = {row[key]: dict(row) for row in rows}
         for connection in connections.values():
             connection.rollback()

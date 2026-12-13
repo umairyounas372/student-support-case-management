@@ -26,3 +26,7 @@
 `scripts/Apply-CodeFormatting.ps1` copies an explicit 88-file manifest to the active project and backs up existing destination files in a unique temporary directory whose path is printed. The manifest includes first-party source, formatting configuration and this evidence/AI disclosure; it excludes databases, keys, PDFs, node_modules, virtual environments, dist and Git history. Review the source diff before committing. The formatter tools used by the agent are isolated under ignored `.tools`; runtime dependencies and lockfiles are unchanged.
 
 For future formatting, install the recorded formatter versions in a development environment, then run Black over the listed Python source directories and Prettier over the frontend/browser source. The checked-in configuration is editor-readable; no formatting runtime dependency or new CI gate is added by this change. Unchanged Python syntax and passing checks provide evidence of retained behaviour within the tested scope; this is not exhaustive behavioural equivalence or production acceptance.
+
+## Subsequent CI finding
+
+Formatting run #7 (742be39) failed at Bandit after moving three existing expression-specific SQL review markers. See [formatting CI follow-up](formatting-ci-followup.md) for reproduction, the comment-only correction, local checks and pending remote confirmation. The local passes above did not include a Bandit run before the first formatting push.
