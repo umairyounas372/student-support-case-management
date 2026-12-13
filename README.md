@@ -4,7 +4,7 @@ COM7033 Secure Software Development assessment. Target submission: 14 December 2
 
 ## Current status
 
-Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Administrator account management, password reset, archive/restore, gated synthetic deletion and merged read-only audit review are now available. Profile/custom roles and individual access controls are implemented. Authenticated backup/restore, key rotation, audit checkpoints and deployment guards now have synthetic tests. Expanded browser execution and online vulnerability scans are blocked in this environment; future production hosting is not performed. Use synthetic data only.
+Authentication and core case workflows are implemented: student requests, scoped case lists, administrator assignment, staff status updates, public messages, staff-only notes, encrypted support content and case audit writes. Administrator account management, password reset, archive/restore, gated synthetic deletion and merged read-only audit review are now available. Profile/custom roles and individual access controls are implemented. Authenticated backup/restore, key rotation, audit checkpoints and deployment guards now have synthetic tests. Managed Playwright browser workflows now pass locally. The user confirmed a green GitHub Actions run after the UI update; the configured pipeline includes dependency and static security scans. See the current verification report for evidence provenance and thresholds. Future production hosting is not performed. Use synthetic data only.
 
 ## Structure
 
@@ -120,4 +120,4 @@ Optional online review requires backend/requirements-security.txt and reachable 
 .\.venv\Scripts\python.exe scripts/security_checks.py --online
 ```
 
-A blocked scan is not a passed scan. Review GitHub Actions results after pushing; no successful remote CI run is assumed. The final assessment still needs genuine evidence, clean-install/ZIP review and submission of the repository URL and complete artefact.
+Earlier local advisory/browser blockers are retained as historical evidence. Local Playwright and user-confirmed green CI now supersede those blockers for the configured checks; online scans were not rerun locally during this documentation review. See [current verification](docs/testing/security-completion-report.md) for exact coverage and remaining browser acceptance. The final assessment still needs the dated evidence appendix, clean-install/ZIP review and submission of the repository URL and complete artefact.

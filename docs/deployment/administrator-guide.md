@@ -41,7 +41,7 @@ Pagination returns 25 events per page with a 100-page bound to limit work per re
 
 ## Verification and remaining work
 
-Backend integration tests cover access denial, session revocation, last-administrator protection, version conflicts, reference retention, archive/restore/delete, deletion gates, cascade cleanup, minimal audit preservation and rollback. Browser end-to-end, visual/accessibility tests and production deployment validation are still outstanding. Backup/recovery and key-rotation procedures require implementation and exercises before operational use.
+Updated 13 December: backend integration tests cover access denial, session revocation, last-administrator protection, version conflicts, reference retention, archive/restore/delete, deletion gates, cascade cleanup, minimal audit preservation and rollback. The passing Playwright workflow covers account listing/creation, editor/reset-form visibility, audit details, assignment/status and role restrictions; it does not execute all administrator UI actions. Encrypted backup/restore and key rotation are implemented and synthetically tested; see security-operations.md. Actual operator recovery, broader keyboard/mobile acceptance and production deployment remain unverified. See ../testing/security-completion-report.md for current results.
 
 ## Audit event details
 

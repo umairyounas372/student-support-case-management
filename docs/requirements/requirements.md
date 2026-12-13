@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 0.2 | 10 December 2026 | Requirements baseline reconciled with the implemented prototype and current verification evidence.
+Version 0.3 | 13 December 2026 | Requirements baseline reconciled with implementation, local regression/browser results and user-confirmed green CI.
 
 ## Sources and business objectives
 
@@ -8,7 +8,7 @@ Sources: supplied COM7033 Assessment 1 Brief 2026-27.pdf (pages 1-5) and COM7033
 
 Replace email/spreadsheets with central case handling. BN-01: students request support and monitor progress. BN-02: staff manage cases consistently. BN-03: administrators manage users and oversight. BN-04: protect confidentiality, integrity and availability. BN-05: provide auditability and professional evidence.
 
-Explicit constraints: Python/Flask, SQLite or MongoDB, SSDLC evidence, STRIDE, trust boundaries, justified controls, testing, GitHub history, repository URL, complete ZIP and AI disclosure. The scenario implementation table mentions separate databases and encryption: architecture must address both. React is the student's choice. SQLite with SQLAlchemy is proposed, not mandated.
+Explicit constraints: Python/Flask, SQLite or MongoDB, SSDLC evidence, STRIDE, trust boundaries, justified controls, testing, GitHub history, repository URL, complete ZIP and AI disclosure. The scenario implementation table mentions separate databases and encryption: architecture must address both. React is the student's choice. SQLite with SQLAlchemy is the implemented design choice, not an assessment mandate.
 
 ## Functional requirements and acceptance criteria
 
@@ -65,7 +65,7 @@ Use synthetic data in development/demonstrations. Real deployment requires unive
 
 ## Quality, scope and unresolved decisions
 
-11 December user-requested enhancement: show the signed-in identity and sign-out within a profile disclosure; provide administrator-only creation/editing of named student/staff access roles and per-user permission overrides. The implementation adds identity-store tables and backend capability enforcement while retaining FR-03/FR-05 ownership/assignment scope and reserved administrator access. See ../deployment/access-settings.md and integration/test_access_settings.py for semantics and evidence. This extends the baseline; browser acceptance remains outstanding.
+11 December user-requested enhancement: show the signed-in identity and sign-out within a profile disclosure; provide administrator-only creation/editing of named student/staff access roles and per-user permission overrides. The implementation adds identity-store tables and backend capability enforcement while retaining FR-03/FR-05 ownership/assignment scope and reserved administrator access. See ../deployment/access-settings.md and integration/test_access_settings.py for semantics and evidence. Profile and custom-role browser workflows now pass Playwright; explicit overrides and comprehensive settings browser acceptance remain outside that test.
 
 Modular Flask blueprints and React feature folders; accessible labels/keyboard navigation; useful error/loading/empty states. Unit, integration and end-to-end tests including negative access tests. Genuine incremental commits/branches, setup/deployment guidance, evaluation and honest AI evidence. Clean-install and ZIP verification.
 
@@ -75,6 +75,6 @@ Out of initial scope: attachments, email/SMS delivery, SSO, AI triage and medica
 
 Password/session policies, prototype deletion eligibility, linked-record handling and cross-store limitations are now specified and implemented as described in the design and deployment guides. Passwords use scrypt; new passwords require 15-128 characters; sessions expire after 30 minutes idle or eight hours absolute. Account changes invalidate sessions through security versions. Archive/restore and confirmed synthetic deletion have backend tests; deletion remains disabled in production. Offline recovery/rotation commands are implemented, with synthetic matched-store restore, wrong-key/tamper rejection, session invalidation and transactional rollback exercises recorded in the security completion report. Operational retention, administrator identity verification and secure temporary-password delivery still require university policy.
 
-Implementation follow-up: see ../design/architecture.md for implemented components and proposed deployment, ../design/database.md for the actual ORM schema and consistency limits, and ../security/threat-model.md for threats, existing evidence and remaining verification. Review on 10 December 2026: 84 backend tests passed; frontend lint and build passed. The profile/read-only-role browser check was user-reported passed. Expanded browser execution, online advisory scans, real production TLS/shared throttling/ACL acceptance and final clean-install/ZIP checks remain outstanding; same-origin static serving and synthetic recovery/rotation are now implemented and tested. Passing tests are not a production assurance or legal-compliance claim.
+Implementation follow-up: see ../design/architecture.md for implemented components and proposed deployment, ../design/database.md for the actual ORM schema and consistency limits, and ../security/threat-model.md for threats, existing evidence and remaining verification. Current verification on 13 December 2026: 113 backend tests passed with 94% statement coverage; frontend lint/build, the managed Playwright workflow, five readiness tests and offline guardrails passed locally. The latest pushed UI update has user-confirmed green CI, including configured advisory/static checks; online scans were not rerun locally in this review. Comprehensive manual accessibility/browser acceptance, real production TLS/shared throttling/ACL acceptance and final clean-install/ZIP checks remain outstanding. Same-origin static serving and synthetic recovery/rotation are implemented and tested. Passing tests are not a production assurance or legal-compliance claim.
 
-11 December security completion: original source PDFs were read in full and mapped in ../security/pdf-compliance-matrix.md. All six STRIDE categories have concrete controls and test mapping. Current backend results/coverage and blocked checks are recorded in ../testing/security-completion-report.md; the milestone descriptions are in ../planning/security-commits.md. Do not infer full production assurance from local testing.
+11 December security completion: original source PDFs were read in full and mapped in ../security/pdf-compliance-matrix.md. All six STRIDE categories have concrete controls and test mapping. Current backend/browser results, user-confirmed CI and remaining qualifications are recorded in ../testing/security-completion-report.md; the milestone descriptions are in ../planning/security-commits.md. Do not infer full production assurance from local testing.

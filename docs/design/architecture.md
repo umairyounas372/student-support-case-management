@@ -1,6 +1,6 @@
 # Architecture and trust boundaries
 
-10 December 2026 | Implemented prototype architecture, with deployment proposals explicitly distinguished below.
+Updated 13 December 2026 | Implemented prototype architecture, with deployment proposals explicitly distinguished below.
 
 ## Components and data flows
 
@@ -49,7 +49,7 @@ Routes handle HTTP; services enforce business rules and transaction boundaries; 
 
 Implemented policy: admin-provisioned accounts; no public registration or automatic password recovery. Bootstrap the first admin using the interactive create-user CLI, never a committed default password. Admin-assisted reset requires administrator password reauthentication, sets a temporary password and forces password change before normal application use. It is not an expiring single-use reset-token mechanism. Identity verification and secure delivery of the temporary password remain operational responsibilities outside this prototype. Account updates and password reset increment the security version, invalidating existing sessions on the next request.
 
-Flask-Login and Werkzeug scrypt password hashes are implemented. New passwords require 15-128 characters, including spaces and Unicode; passwords are not trimmed and no composition rules are imposed. Login accepts existing credentials up to 128 characters. Password plaintext is not persisted. Generic authentication failures and account/source throttling are implemented, including five failed account attempts per 15 minutes. Development rate limits are process-local; production refuses memory-only storage. Browser usability and production shared storage remain unverified.
+Flask-Login and Werkzeug scrypt password hashes are implemented. New passwords require 15-128 characters, including spaces and Unicode; passwords are not trimmed and no composition rules are imposed. Login accepts existing credentials up to 128 characters. Password plaintext is not persisted. Generic authentication failures and account/source throttling are implemented, including five failed account attempts per 15 minutes. Development rate limits are process-local; production refuses memory-only storage. Principal browser workflows pass Playwright; comprehensive accessibility and actual production shared storage remain unverified.
 
 Session: 30-minute idle timeout and eight-hour absolute maximum, no remember-me; clear prior session state at login and logout. Store only user ID, security version and time metadata in the signed cookie, never case content; signed cookies are not encrypted storage. Production uses Secure, HttpOnly and SameSite=Lax cookies. Obtain CSRF token through a same-origin endpoint before browser mutations, including login/logout. Invalidate or rotate CSRF/session state across login. Local HTTP may disable Secure only in development.
 
@@ -61,9 +61,9 @@ The cryptography Fernet API provides authenticated field encryption with a disti
 
 ## Decisions and residual limitations
 
-Verification on 10 December 2026: 84 backend tests passed; frontend ESLint and production build passed. These checks do not establish browser acceptance, accessibility, production readiness or full threat coverage. See ../testing/requirements-traceability.md and the milestone test reports for evidence and qualifications.
+Current verification on 13 December 2026: 113 backend tests passed with 94% statement coverage; frontend ESLint/build and managed Playwright passed locally. The latest green configured GitHub Actions run is user-confirmed. The browser suite covers the listed principal workflows, not every UI action, accessibility or production readiness. See ../testing/requirements-traceability.md and the milestone test reports for evidence and qualifications.
 
-Before real deployment obtain university retention/identity-verification policies. Synthetic deletion is disabled by default and always disabled in production. Separate stores leave a documented in-flight identity/case race; local version checks do not provide cross-store serialisability. Audit detail context stores event-time roles and state changes without copying sensitive content: exact content is decrypted on authorised review, legacy events are not guessed, and deleted content is unavailable. A compromised administrator can read authorised plaintext; a compromised host can read process keys and alter local audit records. External audit retention and managed key storage are future improvements.
+Before real deployment obtain university retention/identity-verification policies. Synthetic deletion is disabled by default and always disabled in production. Separate stores leave a documented in-flight identity/case race; local version checks do not provide cross-store serialisability. Audit detail context stores event-time roles and state changes without copying sensitive content: exact content is decrypted on authorised review, legacy events are not guessed, and deleted content is unavailable. A compromised administrator can read authorised plaintext; a compromised host can read process keys and alter local audit records. Authenticated external checkpoint export/verification is implemented and synthetically tested; operating separate retained copies and managed key storage on an actual host remain deployment responsibilities.
 
 References consulted 10 December 2026:
 - [cryptography Fernet documentation](https://cryptography.io/en/latest/fernet/)

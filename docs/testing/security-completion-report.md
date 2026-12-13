@@ -1,46 +1,70 @@
-# Security completion verification
+# Current security and regression verification
 
-11 December 2026. All exercises use disposable synthetic test stores. The existing user development databases, keys and remote repository were not modified by these tests.
+Updated 13 December 2026. This report is the current evidence baseline. Earlier milestone reports retain their dated results; their outstanding-work statements describe those earlier milestones.
 
-## Executed results
+Checks use disposable synthetic stores. The active project is D:\Umair\Student Support Case Management System; the agent verified the matching working copy in D:\Assignment. The latest remote run is user-confirmed, not independently fetched by the agent. No active-project data, keys or Git history were changed by verification.
 
-| Check | Actual outcome |
+## Current results and provenance
+
+| Check | Outcome and source |
 | --- | --- |
-| Full backend suite after final code changes | **113 passed in 61.93 seconds** |
-| Statement coverage, pytest-cov | **94%** (1,438 statements, 84 missed); statement coverage is not branch coverage or vulnerability certification |
-| Frontend ESLint | Passed |
-| Frontend production build | Passed; 33 modules compiled |
-| Browser runner syntax | Node syntax check passed |
-| Offline AST/private-key/raw-HTML source guardrails | Passed; deliberately narrow supplementary checks |
-| Milestone installer verification | PowerShell syntax passed; all four copy stages verified against source hashes in an isolated destination (51 files); no PDFs copied |
-| Earlier user browser check | User reported profile visibility and read-only staff-role workflow passed; not an independent full-suite result |
-| Expanded automated browser run | Blocked before first test: Chrome crash-reporting startup fails under this execution environment; Edge also exits without a usable debugging target |
-| pip-audit and Bandit | Blocked: optional security tools are not installed here |
-| npm vulnerability audit | Blocked: advisory endpoint connection reset; no clean vulnerability result is claimed |
-| Public production deployment / real Redis / server ACLs | Not executed; localhost is the current user target |
-| Remote GitHub Actions | Workflow added; no remote execution result asserted |
+| Full backend regression suite | Agent-executed on 13 December: **113 passed in 66.44 seconds** |
+| pytest-cov statement coverage | **94%**; 1,438 statements, 85 missed. This is statement coverage, not branch coverage or a security certification |
+| Frontend ESLint and production build | Agent-executed and passed after the full application name and logo-matched maroon/white changes; 35 modules compiled |
+| Playwright browser workflow | Agent-executed against the rebuilt frontend: **1 passed in 8.4 seconds**, workflow body 5.8 seconds; synthetic student, staff and administrator UI/API assertions remained enabled |
+| Readiness tests | Agent-executed on 13 December: **5 passed**, 0 failed |
+| Offline source guardrails | Agent-executed on 13 December: passed, no findings within the deliberately narrow check scope |
+| GitHub Actions | User confirmed the latest pushed UI update has a green tick. The checked-in workflow includes backend/coverage, frontend lint/build, guardrails, pip-audit, Bandit, frontend and E2E dependency audits, readiness and Playwright. This is user-confirmed CI success at configured thresholds; no new run ID, commit hash or scan counts are invented |
+| Public hosting, real Redis and host ACL verification | Not performed; current target remains localhost with synthetic data |
+| Fresh-machine setup, final ZIP and submission | Not yet verified/completed |
 
-## New evidence
+Earlier custom Chrome/CDP failures and unavailable local scanner dependencies are historical observations. Managed Playwright replaced that runner and subsequently passed locally; CI success supersedes the earlier remote failure. Online scans were not rerun locally during this documentation review. A green configured scan does not establish absence of vulnerabilities below its threshold or outside its scope.
 
-- test_recovery.py: paired authenticated backup/restore, ciphertext/plaintext preservation checks, separate key custody, session-version increment, wrong/tampered keys, no overwrite, new-key verification, full rotation rollback and dangling/missing-store rejection.
-- test_keyring.py and test_encryption_setup.py: old-key reads/new-primary writes, ambiguous/duplicate key rejection, persistent keys and no silent regeneration over encrypted records.
-- test_audit_integrity.py: authenticated encrypted checkpoint, allowed new events, altered/deleted history and wrong-key/file-tamper rejection.
-- test_security_hardening.py: admin CSRF negatives, request-size rejection, hostile Host, safe errors, maintenance/HTTPS handling, secure cookie/HSTS settings, ignored forged forwarded headers, same-origin static/CSP, path restrictions, safe rate-store failures and script/SQL payload storage as data.
-- test_concurrent_updates.py: two simultaneous status writes produce one 200 and one 409, exactly one new version and one successful mutation audit event. This is one bounded request-thread test, not a capacity or cross-store serialisability proof.
+## Browser assertions actually exercised
 
-The prior authentication, case, administration, audit-detail and custom-access suites continue to pass. Development failed runs were corrected before the final full run: an already-stale status needed a version conflict before transition validation; backup tests needed an output directory outside the simulated live instance; audit mutation tests were adjusted to mutate checkpointed rows explicitly. Only the final results above are claimed.
+- Compiled login document, exact application title and successfully decoded university logo.
+- Sign-in for student, other student, staff and administrator; signed-in identity, profile details, Escape dismissal and sign-out.
+- Repeated active request filter does not leave the list loading.
+- Student request submission with script text rendered inert; other-student UI isolation and direct API denial.
+- Administrator assignment and status update; assigned staff public response and private note; no private notes returned to a student.
+- Account listing, selected editor, password-reset form visibility and creation of an extra synthetic student.
+- Administrator audit-detail expansion.
+- Custom role creation/assignment, reauthentication and restricted UI plus direct API denial.
+- 390px viewport horizontal-overflow check on the final staff case screen and no uncaught page errors throughout.
 
-## Repeat from the active copied project
+This single automated workflow is not an exhaustive browser acceptance suite. Password reset execution, temporary-password UI completion, archive/restore/delete through the UI, individual overrides and pagination, full keyboard/screen-reader use and mobile checks across all pages still need manual or expanded browser evidence. Their existing backend tests are not described as browser coverage.
+
+## Backend and security evidence
+
+- Authentication: hashing, generic failures, throttling, CSRF, expiry, cookie replay and revoked/inactive sessions.
+- Case workflows: ownership/assignment scopes, public/private separation, status transitions, allowlists, encrypted content and contextual tampering rejection.
+- Administration/access: account reset and forced-change rules, last-admin protection, versions, scoped custom roles/overrides and server enforcement.
+- Lifecycle/audit: archive/restore, gated synthetic deletion, reference guards, minimal/contextual events and local rollback.
+- Recovery: paired authenticated backup/restore, separate key custody, wrong/tampered key rejection, session invalidation, transactional key rotation and failure rollback.
+- Audit checkpoints: retained authenticated references detect modified/deleted recorded history; local host compromise remains a limitation.
+- Hardening: request bounds, Host/proxy/HTTPS guards, cookie/header/static-path checks, storage outages and safe errors.
+- Concurrent edits: two simultaneous status writes produce one success and one conflict. This does not establish multi-process capacity or cross-store serialisability.
+
+## Repeatable commands
+
+From the project root in PowerShell:
 
 ```powershell
-cd backend
-..\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing
-cd ..\frontend
-npm run lint
-npm run build
-cd ..
+Push-Location backend
+try {
+    ..\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing
+} finally { Pop-Location }
+
+npm --prefix frontend run lint
 .\.venv\Scripts\python.exe scripts/security_checks.py
-node tests/e2e/browser.mjs
+node --test tests/e2e/readiness.test.mjs
+
+Push-Location tests/e2e
+try {
+    npm ci
+    npx playwright install chromium
+    npm test
+} finally { Pop-Location }
 ```
 
-The browser runner uses an isolated synthetic server on a random loopback port, not normal running app data; Chrome/Edge must be installed. Keep the browser sandbox enabled. A blocked launch is a blocked check, not a reason to claim success or disable isolation. Install optional scanner requirements and run --online when connectivity is available; review and remediate actual tool findings. Template configuration needs review and deployment acceptance on the future target host.
+The browser package pretest rebuilds frontend/dist automatically and uses its pinned matching Chromium. It does not use normal application credentials or records. See ci-browser-followup.md for the failure/fix history and ui-refresh-report.md for the interface change. Future deployment acceptance remains in ../deployment/production-hardening.md; clean installation, evidence appendix, ZIP integrity and Moodle submission remain delivery tasks.

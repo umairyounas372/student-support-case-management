@@ -1,6 +1,6 @@
 # Role and record permissions
 
-10 December 2026. Planning baseline; enforcement and tests outstanding. The scenario requires role distinctions but does not prescribe each cell.
+Updated 13 December 2026. Implemented base-role permissions; server-side enforcement has backend regression coverage and the principal role workflows pass Playwright. The scenario requires role distinctions but does not prescribe each cell. Custom roles and individual overrides can narrow student/staff capabilities within these fixed ceilings; administrator privileges remain reserved. See ../testing/security-completion-report.md for exact evidence and untested browser actions.
 
 | Operation | Student | Support staff | Administrator |
 | --- | --- | --- | --- |

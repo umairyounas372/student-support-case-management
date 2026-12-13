@@ -1,5 +1,7 @@
 # Authentication milestone verification
 
+> Historical milestone report. Counts and outstanding items below describe that dated stage. For the current 13 December results, implemented recovery controls, passing Playwright and user-confirmed green CI, see [current verification](security-completion-report.md).
+
 Date: 10 December 2026. Executed locally on Windows with Python 3.14.3, Flask 3.1.3, Node 26.15.0 and Vite 8.4.2.
 
 | Check | Result | Evidence/coverage |

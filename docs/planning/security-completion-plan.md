@@ -1,6 +1,6 @@
 # Security completion milestones
 
-11 December 2026. Present-tense completion plan for the existing localhost prototype; not a reconstruction of previously unrecorded working hours.
+Original security completion plan: 11 December 2026. Status reconciled 13 December 2026; this is not a reconstruction of previously unrecorded working hours. Milestones describe implemented deliverables. Current results supersede the original browser/advisory blockers; see ../testing/security-completion-report.md. This security-focused plan does not replace the overall project timeline still needed for the final evidence package.
 
 | Milestone | Purpose | Deliverables | Acceptance |
 | --- | --- | --- | --- |
@@ -13,4 +13,4 @@ Resources: local Python/Flask/SQLite, React/Node, disposable test stores and ins
 
 Risks: a failed rotation before key activation needs the retained new key; key loss requires separate key backup; SQLite/dual-store concurrency is bounded; advisory outages prevent vulnerability clearance; execution restrictions can block an isolated browser; broad administrator/host access retains significant exposure. Procedures and residual-risk evaluation address these explicitly.
 
-After local review: push each milestone separately, run the browser suite from the copied project, rerun online scans when available, capture genuine screenshots/results, perform clean-install/ZIP checks and submit the URL/artefact. Do not backdate new commits or mark unexecuted checks as passed.
+Current status: security controls, recovery/rotation, checkpoints, local hardening tests and the managed browser suite are implemented and have passing local evidence. The user confirmed a green latest configured CI run. Earlier failed runs remain historical evidence. Remaining delivery: reconcile the overall project timeline, retain genuine CI/test/screenshots and AI evidence, complete broader manual acceptance, verify clean installation and ZIP integrity, and submit the URL/artefact. Actual TLS/Redis/ACL and operator recovery are future deployment acceptance. Do not backdate commits or mark unexecuted checks as passed.

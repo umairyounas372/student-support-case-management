@@ -1,5 +1,7 @@
 # Profile and access settings verification
 
+> Historical milestone report. Counts and outstanding items below describe that dated stage. For the current 13 December results, implemented recovery controls, passing Playwright and user-confirmed green CI, see [current verification](security-completion-report.md).
+
 11 December 2026.
 
 ## Automated results

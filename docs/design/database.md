@@ -1,6 +1,6 @@
 # Database design
 
-10 December 2026 | Implemented SQLAlchemy schema, reconciled with backend/app/models/user.py and case.py.
+Updated 13 December 2026 | Implemented SQLAlchemy schema, including the access and audit-context tables described below.
 
 ## Physical stores and tables
 
@@ -72,7 +72,7 @@ Use a maintenance window that stops writes and take a matched backup of both sto
 
 Implemented indexes/constraints: unique users.login and student_number; support_cases(student_id, updated_at) and support_cases(assigned_staff_id, status); case_messages.case_id and internal_notes.case_id; occurred_at indexes on both audit tables; primary keys on every entity and case_audit_details.event_id. Composite staff/status/updated_at, archive-time, message/time and audit-time/ID indexes from the original proposal are not all present and must not be claimed as implemented. Lists and timelines are paginated. Full-text search of encrypted descriptions is out of scope. SQLite write contention is a documented scaling limit.
 
-Verification: the 84-test backend suite passed on 10 December 2026, including ciphertext/context rejection, scoped access, stale-edit conflicts, local audit rollback, archive/deletion constraints and audit-detail legacy/deleted-content handling. The later security completion adds scripts/security_ops.py for verified encrypted backup/restore, atomic case-field rotation and audit checkpoints. Synthetic restore/rotation and concurrent-request checks are documented in ../testing/security-completion-report.md. Actual file ACL acceptance, host recovery and multi-process capacity/stress remain outstanding. Flask CLI still provides init-db/create-user; maintenance is a separate offline script.
+Current verification: all 113 backend tests passed on 13 December 2026 with 94% statement coverage, including ciphertext/context rejection, scoped access, stale-edit conflicts, local audit rollback, archive/deletion constraints and audit-detail legacy/deleted-content handling. The later security completion adds scripts/security_ops.py for verified encrypted backup/restore, atomic case-field rotation and audit checkpoints. Synthetic restore/rotation and concurrent-request checks are documented in ../testing/security-completion-report.md. Actual file ACL acceptance, host recovery and multi-process capacity/stress remain outstanding. Flask CLI still provides init-db/create-user; maintenance is a separate offline script.
 
 Reference: [SQLite atomic commit](https://www.sqlite.org/atomiccommit.html). This project intentionally avoids relying on multi-file atomicity through independent ORM connections.
 

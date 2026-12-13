@@ -1,6 +1,6 @@
 # Security evaluation and remaining risk
 
-11 December 2026. Evaluation of the localhost assessment prototype, with future deployment distinguished from local implementation.
+Updated 13 December 2026. Evaluation of the localhost assessment prototype, with future deployment distinguished from local implementation. Current evidence: 113 backend tests passed with 94% statement coverage; frontend lint/build, managed Playwright, five readiness tests and offline guardrails passed locally. The user confirmed the latest pushed UI update has a green GitHub Actions run; exact remote run identifiers are not recorded here. See ../testing/security-completion-report.md for provenance and scope.
 
 ## Effectiveness and business value
 
@@ -8,7 +8,7 @@ Students can request support and track their own cases; assigned staff can manag
 
 Authentication uses scrypt rather than plaintext storage; versioned sessions support reset/deactivation revocation; CSRF and field allowlists protect state changes. Fernet envelopes bind content to its field/record, detecting ciphertext modification and relocation. Same-store audit transactions and conditional versions prevent incomplete successful events and silent lost edits. Encrypted matched backups and offline rotation now have synthetic success/failure tests. Audit checkpoints detect changes relative to a separately retained authenticated reference.
 
-These controls reduce the specified threats; passing automated tests does not certify the absence of vulnerabilities. The current evidence report records exact outcomes, including blocked checks.
+These controls reduce the specified threats; passing automated tests does not certify the absence of vulnerabilities. The current evidence report distinguishes passed local checks, user-confirmed remote CI and remaining manual/deployment acceptance.
 
 ## Trade-offs
 
@@ -31,8 +31,8 @@ These controls reduce the specified threats; passing automated tests does not ce
 | In-flight cross-store account/case race | Current-request authorisation is bounded, next-request revocation enforced; no strict global transaction | Developer/operator evaluates stronger transaction/locking architecture for higher assurance |
 | Local operator alters live audit DB | Restricted API plus external checkpoints; not an immutable live log | Operator retains latest trusted checkpoint/key separately and verifies on schedule |
 | Backup/key loss or stale recovery | Tested synthetic restore/rotation; no claimed real disaster recovery target | Operator tests actual environment and approves recovery time/point targets |
-| Dependency vulnerability | Tooling/CI provided; local advisory/static tools blocked or unavailable | Developer runs pip-audit, Bandit and npm audit with connectivity and remediates findings |
-| Browser or accessibility regression | Earlier user-reported profile/read-only-role pass; expanded runner written but browser startup blocked here | Student runs runner locally and records keyboard/mobile/role screenshots and results |
+| Dependency vulnerability | Configured pipeline includes advisory/static scans; latest green run is user-confirmed, superseding the earlier blocker | Developer retains the run evidence, reviews results at configured thresholds and repeats scans on dependency changes; no local online rescan claimed |
+| Browser or accessibility regression | Managed Playwright passes the rebuilt principal role workflow and selected UI/API negatives; representative screenshots reviewed | Student records full keyboard/mobile acceptance, untested administrator UI actions and final screenshot evidence |
 | TLS/Redis/ACL misconfiguration on future host | Explicit config/guardrails/templates provided; no public deployment performed | Operator verifies certificates, service access, reverse proxy trust and shared counters |
 | SQLite overload/volumetric attack | Request bounds, pagination, timeouts and one conflict test; not capacity/DDoS certification | Operator load-tests realistic workloads and chooses managed edge/database capacity if needed |
 

@@ -1,5 +1,7 @@
 # Administrator milestone verification
 
+> Historical milestone report. Counts and outstanding items below describe that dated stage. For the current 13 December results, implemented recovery controls, passing Playwright and user-confirmed green CI, see [current verification](security-completion-report.md).
+
 10 December 2026. Full backend suite completed with **78 passed in 49.68 seconds**. Frontend `npm run lint` and `npm run build` passed. After refining self-session cleanup, the final targeted administrator suite completed with **20 passed in 18.57 seconds**, including immediate CSRF bootstrap after self-update without replaying a revoked session.
 
 ## New coverage

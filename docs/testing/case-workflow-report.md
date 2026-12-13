@@ -1,5 +1,7 @@
 # Core case workflow verification
 
+> Historical milestone report. Counts and outstanding items below describe that dated stage. For the current 13 December results, implemented recovery controls, passing Playwright and user-confirmed green CI, see [current verification](security-completion-report.md).
+
 10 December 2026. This report extends the historical authentication report; it does not represent production approval.
 
 ## Automated checks

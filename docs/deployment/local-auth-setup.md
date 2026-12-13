@@ -49,7 +49,7 @@ Open the URL Vite prints, normally http://localhost:5173. An already running Vit
 - APP_ENV=production selects production configuration and refuses missing/short secrets or memory-only rate-limit storage. Deployment needs a supported shared storage service, TLS/reverse proxy, restricted host access and further testing. This is not a production-ready deployment guide.
 - Root .env.example is descriptive; root .env is not automatically loaded. Set environment variables explicitly. Do not run with debug enabled for sensitive data.
 - Signed session cookies are not encrypted and contain IDs/version/time metadata only, never passwords or disclosures.
-- API response headers are applied by Flask; final static frontend CSP and reverse proxy headers still require deployment configuration.
+- Flask applies API headers and CSP/headers to the allowlisted compiled frontend when same-origin serving is enabled; local static/header tests pass. Actual reverse-proxy/TLS headers still require deployment acceptance.
 
 ## Verify
 
@@ -61,4 +61,4 @@ npm run lint
 npm run build
 ```
 
-Browser acceptance still needs sign-in, refresh, temporary-password change, sign-out, keyboard navigation and mobile layout checks. Do not equate backend tests with end-to-end browser coverage.
+Updated 13 December: the Playwright workflow now verifies sign-in/sign-out, profile identity/Escape, role workflows, scoped UI/API access and one narrow-viewport overflow check. Temporary-password change through the UI, refresh persistence and comprehensive keyboard/mobile acceptance remain manual or expanded-test tasks. The compiled UI and logo have representative screenshot review. See ../testing/security-completion-report.md; backend tests do not substitute for untested browser actions.

@@ -37,6 +37,6 @@ Development first creates a private local backend/instance/.case-key. An empty l
 
 Case mutation and audit event share the cases.db transaction; a failed event write rolls back the mutation. Role and identity checks use identity.db; this does not claim atomic cross-store revocation. See the database design for residual races.
 
-## Still outstanding
+## Verification and remaining acceptance
 
-Account administration/reset, archive/restore, synthetic-only deletion and audit review are now implemented; see administrator-guide.md. Still outstanding: tested backup/key rotation procedures; production TLS and shared rate-limit storage; browser end-to-end and accessibility/visual verification. Administrator retention controls are now available in the case detail view.
+Updated 13 December: account administration/reset, archive/restore, guarded synthetic deletion and audit review are implemented. Encrypted backup/restore and key rotation have synthetic backend tests. Playwright has passed request submission, role isolation, assignment/status, public response and private-note workflows against the rebuilt UI. Agent-reviewed screenshots cover representative desktop pages. Remaining acceptance includes lifecycle actions through the UI, broader keyboard/mobile accessibility and actual-host TLS/shared throttling/recovery. See ../testing/security-completion-report.md for scope and evidence; administrator retention controls are available in the expandable case retention section.
