@@ -12,7 +12,9 @@ def normalise_login(value):
         raise InputError("Enter a valid username.")
     value = value.strip().casefold()
     if not re.fullmatch(r"[a-z0-9][a-z0-9@._+-]{2,119}", value):
-        raise InputError("Username must be 3-120 characters using letters, numbers or @ . _ + -.")
+        raise InputError(
+            "Username must be 3-120 characters using letters, numbers or @ . _ + -."
+        )
     return value
 
 

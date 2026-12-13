@@ -44,11 +44,15 @@ def private_write(path, content):
 
 
 def encrypted_rows(connection):
-    for table, column, field in (("support_cases", "description_ciphertext", "description"),
-                                 ("case_messages", "body_ciphertext", "message"),
-                                 ("internal_notes", "body_ciphertext", "note")):
+    for table, column, field in (
+        ("support_cases", "description_ciphertext", "description"),
+        ("case_messages", "body_ciphertext", "message"),
+        ("internal_notes", "body_ciphertext", "note"),
+    ):
         columns = "id, " + column + (", case_id" if field != "description" else "")
-        for row in connection.execute(f"SELECT {columns} FROM {table}"):  # nosec B608: identifiers are module-owned constants.
+        for row in connection.execute(
+            f"SELECT {columns} FROM {table}"
+        ):  # nosec B608: identifiers are module-owned constants.
             context = field if field == "description" else f"{field}:{row[2]}"
             yield table, column, row[0], context, row[1]
 
@@ -56,15 +60,21 @@ def encrypted_rows(connection):
 def verify_stores(directory, keys):
     """Integrity, current logical references and decryptability, without text output."""
     cipher = make_cipher(keys)
-    with closing(open_existing(Path(directory) / "identity.db")) as identity, closing(open_existing(Path(directory) / "cases.db")) as cases:
+    with (
+        closing(open_existing(Path(directory) / "identity.db")) as identity,
+        closing(open_existing(Path(directory) / "cases.db")) as cases,
+    ):
         for connection in (identity, cases):
             if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise ValueError("Database integrity verification failed.")
             if connection.execute("PRAGMA foreign_key_check").fetchone():
                 raise ValueError("Database foreign-key verification failed.")
         users = {row[0] for row in identity.execute("SELECT id FROM users")}
-        for query in ("SELECT student_id, assigned_staff_id FROM support_cases",
-                      "SELECT author_id FROM case_messages", "SELECT author_id FROM internal_notes"):
+        for query in (
+            "SELECT student_id, assigned_staff_id FROM support_cases",
+            "SELECT author_id FROM case_messages",
+            "SELECT author_id FROM internal_notes",
+        ):
             for row in cases.execute(query):
                 if any(value is not None and value not in users for value in row):
                     raise ValueError("Cross-store reference verification failed.")
@@ -79,7 +89,9 @@ def create_backup(directory, output, backup_key, case_keys):
     directory = Path(directory).resolve(strict=True)
     output = Path(output).resolve()
     if output.exists() or output.is_relative_to(directory):
-        raise ValueError("Choose a new backup path outside the live instance directory.")
+        raise ValueError(
+            "Choose a new backup path outside the live instance directory."
+        )
     # Validate backup key before touching source databases.
     protector = Fernet(backup_key)
     with tempfile.TemporaryDirectory() as temporary, ExitStack() as stack:
@@ -91,10 +103,17 @@ def create_backup(directory, output, backup_key, case_keys):
             locks.append(connection)
         # Backup from separate read connections while both write locks are held.
         for name in STORES:
-            with closing(open_existing(directory / name)) as source, closing(sqlite3.connect(Path(temporary) / name)) as target:
+            with (
+                closing(open_existing(directory / name)) as source,
+                closing(sqlite3.connect(Path(temporary) / name)) as target,
+            ):
                 source.backup(target)
         result = verify_stores(temporary, case_keys)
-        manifest = {"format": 1, "created_at": datetime.now(timezone.utc).isoformat(), "sha256": {}}
+        manifest = {
+            "format": 1,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "sha256": {},
+        }
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED) as archive:
             total = 0
@@ -117,21 +136,33 @@ def restore_backup(backup, destination, backup_key, case_keys):
     """Verify in staging, publish a new directory; refuse live/partial overwrites."""
     destination = Path(destination).resolve()
     if destination.exists() or not destination.parent.is_dir():
-        raise ValueError("Restore needs a new destination under an existing parent directory.")
+        raise ValueError(
+            "Restore needs a new destination under an existing parent directory."
+        )
     backup = Path(backup).resolve(strict=True)
     if backup.stat().st_size > 2 * MAX_ARCHIVE_BYTES:
         raise ValueError("Backup exceeds the prototype size limit.")
     try:
         content = Fernet(backup_key).decrypt(backup.read_bytes())
     except InvalidToken as error:
-        raise ValueError("Backup authentication failed; wrong key or modified backup.") from error
-    with tempfile.TemporaryDirectory(prefix="restore-", dir=destination.parent) as temporary:
+        raise ValueError(
+            "Backup authentication failed; wrong key or modified backup."
+        ) from error
+    with tempfile.TemporaryDirectory(
+        prefix="restore-", dir=destination.parent
+    ) as temporary:
         staging = Path(temporary) / "verified"
         staging.mkdir(mode=0o700)
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            if len(archive.infolist()) != 3 or set(archive.namelist()) != {*STORES, "manifest.json"}:
+            if len(archive.infolist()) != 3 or set(archive.namelist()) != {
+                *STORES,
+                "manifest.json",
+            }:
                 raise ValueError("Unexpected backup members.")
-            if sum(item.file_size for item in archive.infolist()) > MAX_ARCHIVE_BYTES + 8192:
+            if (
+                sum(item.file_size for item in archive.infolist())
+                > MAX_ARCHIVE_BYTES + 8192
+            ):
                 raise ValueError("Expanded backup exceeds size limit.")
             manifest = json.loads(archive.read("manifest.json"))
             if manifest.get("format") != 1:
@@ -144,7 +175,9 @@ def restore_backup(backup, destination, backup_key, case_keys):
         result = verify_stores(staging, case_keys)
         # Invalidate any old browser sessions before a restored instance is used.
         with closing(open_existing(staging / "identity.db")) as connection:
-            connection.execute("UPDATE users SET security_version = security_version + 1")
+            connection.execute(
+                "UPDATE users SET security_version = security_version + 1"
+            )
             connection.commit()
         staging.rename(destination)
     return result
@@ -154,7 +187,12 @@ def rotate_case_store(database, old_keys, new_key):
     """All fields rotate in one transaction; the key file is never replaced here."""
     old = make_cipher(old_keys)
     new = Fernet(new_key)
-    rotation = make_cipher([new_key.decode("ascii") if isinstance(new_key, bytes) else new_key, *key_values(old_keys)])
+    rotation = make_cipher(
+        [
+            new_key.decode("ascii") if isinstance(new_key, bytes) else new_key,
+            *key_values(old_keys),
+        ]
+    )
     count = 0
     with closing(open_existing(database)) as connection:
         try:
@@ -164,7 +202,10 @@ def rotate_case_store(database, old_keys, new_key):
                 decrypt_envelope(old, record_id, field, token)
                 replacement = rotation.rotate(token.encode()).decode()
                 decrypt_envelope(new, record_id, field, replacement)
-                connection.execute(f"UPDATE {table} SET {column}=? WHERE id=?", (replacement, record_id))  # nosec B608: identifiers are module-owned constants; values are bound.
+                connection.execute(
+                    f"UPDATE {table} SET {column}=? WHERE id=?",
+                    (replacement, record_id),
+                )  # nosec B608: identifiers are module-owned constants; values are bound.
                 count += 1
             connection.commit()
         except Exception:

@@ -31,8 +31,11 @@ def csrf_token():
 
 @auth_bp.post("/login")
 @limiter.limit("30 per minute")
-@limiter.limit("5 per 15 minutes", key_func=account_limit_key,
-               deduct_when=lambda response: response.status_code == 401)
+@limiter.limit(
+    "5 per 15 minutes",
+    key_func=account_limit_key,
+    deduct_when=lambda response: response.status_code == 401,
+)
 def login():
     if current_user.is_authenticated:
         return jsonify(error="Sign out before signing into another account."), 409
@@ -42,7 +45,11 @@ def login():
         return jsonify(error="Invalid username or password."), 401
     session.clear()
     login_user(user, remember=False)
-    session.update(security_version=user.security_version, started_at=time.time(), last_seen=time.time())
+    session.update(
+        security_version=user.security_version,
+        started_at=time.time(),
+        last_seen=time.time(),
+    )
     session.permanent = True
     return jsonify(user=user.public_profile())
 
@@ -70,7 +77,10 @@ def logout():
 @limiter.limit("5 per 15 minutes")
 def change_password():
     payload = request.get_json(silent=True)
-    if not isinstance(payload, dict) or set(payload) != {"current_password", "new_password"}:
+    if not isinstance(payload, dict) or set(payload) != {
+        "current_password",
+        "new_password",
+    }:
         raise InputError("Provide current_password and new_password only.")
     old = payload["current_password"]
     if not isinstance(old, str) or not 1 <= len(old) <= 128:

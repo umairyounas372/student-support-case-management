@@ -9,9 +9,25 @@ from ..models import AccessRole, UserAccess
 
 DEFAULTS = {
     "student": {"cases.read", "cases.create", "messages.write"},
-    "staff": {"cases.read", "cases.status", "messages.write", "notes.read", "notes.write"},
-    "admin": {"cases.read", "cases.status", "messages.write", "notes.read", "notes.write",
-              "cases.assign", "cases.retain", "accounts.manage", "audit.read", "settings.manage"},
+    "staff": {
+        "cases.read",
+        "cases.status",
+        "messages.write",
+        "notes.read",
+        "notes.write",
+    },
+    "admin": {
+        "cases.read",
+        "cases.status",
+        "messages.write",
+        "notes.read",
+        "notes.write",
+        "cases.assign",
+        "cases.retain",
+        "accounts.manage",
+        "audit.read",
+        "settings.manage",
+    },
 }
 
 
@@ -20,7 +36,11 @@ def effective(user):
     if user.role == "admin":
         return sorted(ceiling), "Administrator"
     access = db.session.get(UserAccess, user.id)
-    role = db.session.get(AccessRole, access.role_id) if access and access.role_id else None
+    role = (
+        db.session.get(AccessRole, access.role_id)
+        if access and access.role_id
+        else None
+    )
     # A base-role change must never reuse an incompatible custom role or overrides.
     if role and role.base_role != user.role:
         return [], "Incompatible role: administrator review required"
@@ -39,9 +59,14 @@ def enforce_capability():
     if endpoint.startswith("cases."):
         action = endpoint.split(".")[1]
         required = {
-            "create": "cases.create", "assignment": "cases.assign", "available_staff": "cases.assign",
-            "status": "cases.status", "archive": "cases.retain", "restore": "cases.retain",
-            "delete": "cases.retain", "notes": "notes.write" if write else "notes.read",
+            "create": "cases.create",
+            "assignment": "cases.assign",
+            "available_staff": "cases.assign",
+            "status": "cases.status",
+            "archive": "cases.retain",
+            "restore": "cases.retain",
+            "delete": "cases.retain",
+            "notes": "notes.write" if write else "notes.read",
             "messages": "messages.write" if write else "cases.read",
         }.get(action, "cases.read")
     elif endpoint.startswith("users."):
@@ -52,6 +77,7 @@ def enforce_capability():
         required = "settings.manage"
     if required and required not in effective(current_user)[0]:
         from ..modules.auth.services import audit
+
         audit("permission_denied", actor_id=current_user.id, outcome="denied")
         db.session.commit()
         raise Forbidden("Your account does not have permission for this action.")

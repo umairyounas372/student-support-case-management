@@ -1,7 +1,6 @@
 """Check the public endpoint contract and CSRF enforcement at the API boundary."""
 
 
-
 def test_health_is_public_and_contains_no_configuration(client):
     response = client.get("/api/health")
     assert response.status_code == 200

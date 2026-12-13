@@ -26,7 +26,9 @@ def test_password_spaces_preserved():
     assert password_policy(value) == value
 
 
-@pytest.mark.parametrize("payload", [None, [], {"login": "student"}, {"login": "student", "password": []}])
+@pytest.mark.parametrize(
+    "payload", [None, [], {"login": "student"}, {"login": "student", "password": []}]
+)
 def test_credentials_shape(payload):
     with pytest.raises(ValueError):
         credentials(payload)

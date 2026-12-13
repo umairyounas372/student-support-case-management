@@ -2,7 +2,14 @@
 
 from ..auth.validation import InputError
 
-CATEGORIES = ("Academic", "Financial", "Wellbeing", "Disability", "Accommodation", "Other")
+CATEGORIES = (
+    "Academic",
+    "Financial",
+    "Wellbeing",
+    "Disability",
+    "Accommodation",
+    "Other",
+)
 TRANSITIONS = {
     "New": ("In Progress",),
     "In Progress": ("Awaiting Student", "Closed"),

@@ -21,7 +21,9 @@ class User(UserMixin, db.Model):
     __tablename__ = "users"
     __table_args__ = (
         db.CheckConstraint("role IN ('student', 'staff', 'admin')"),
-        db.CheckConstraint("role != 'student' OR (student_number IS NOT NULL AND course IS NOT NULL)"),
+        db.CheckConstraint(
+            "role != 'student' OR (student_number IS NOT NULL AND course IS NOT NULL)"
+        ),
     )
     id = db.Column(db.String(36), primary_key=True, default=identifier)
     login = db.Column(db.String(120), unique=True, nullable=False)
@@ -43,17 +45,27 @@ class User(UserMixin, db.Model):
 
     def public_profile(self):
         from ..security.access import effective
+
         permissions, role_name = effective(self)
-        return {"id": self.id, "login": self.login, "full_name": self.full_name,
-                "role": self.role, "role_name": role_name, "permissions": permissions,
-                "student_number": self.student_number, "course": self.course,
-                "must_change_password": self.must_change_password}
+        return {
+            "id": self.id,
+            "login": self.login,
+            "full_name": self.full_name,
+            "role": self.role,
+            "role_name": role_name,
+            "permissions": permissions,
+            "student_number": self.student_number,
+            "course": self.course,
+            "must_change_password": self.must_change_password,
+        }
 
 
 class IdentityAuditEvent(db.Model):
     __tablename__ = "identity_audit_events"
     id = db.Column(db.String(36), primary_key=True, default=identifier)
-    occurred_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+    occurred_at = db.Column(
+        db.DateTime(timezone=True), default=utcnow, nullable=False, index=True
+    )
     actor_id_snapshot = db.Column(db.String(36))
     action = db.Column(db.String(60), nullable=False)
     target_id_snapshot = db.Column(db.String(36))

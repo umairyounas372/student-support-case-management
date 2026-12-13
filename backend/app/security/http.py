@@ -24,18 +24,28 @@ def register_http(app):
 
     @app.errorhandler(CSRFError)
     def csrf_error(error):
-        return jsonify(error="Security token expired or invalid. Refresh and try again."), 400
+        return (
+            jsonify(error="Security token expired or invalid. Refresh and try again."),
+            400,
+        )
 
     @app.errorhandler(ProtectedDataError)
     def protected_data_error(error):
-        current_app.logger.error("Protected record cannot be read; operator review required.")
-        return jsonify(error="This record is unavailable. Contact your administrator."), 503
+        current_app.logger.error(
+            "Protected record cannot be read; operator review required."
+        )
+        return (
+            jsonify(error="This record is unavailable. Contact your administrator."),
+            503,
+        )
 
     @app.errorhandler(HTTPException)
     def http_error(error):
         db.session.rollback()
         response = error.get_response()
-        response.data = current_app.json.dumps({"error": error.description if error.code == 409 else error.name})
+        response.data = current_app.json.dumps(
+            {"error": error.description if error.code == 409 else error.name}
+        )
         response.content_type = "application/json"
         return response
 
@@ -56,13 +66,16 @@ def register_http(app):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
-        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
             "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
             "base-uri 'none'; form-action 'self'; object-src 'none'"
-            if response.mimetype == "text/html" else "default-src 'none'; frame-ancestors 'none'"
+            if response.mimetype == "text/html"
+            else "default-src 'none'; frame-ancestors 'none'"
         )
         if app.config["PRODUCTION"]:
             response.headers["Strict-Transport-Security"] = "max-age=31536000"

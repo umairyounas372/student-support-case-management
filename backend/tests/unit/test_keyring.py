@@ -13,7 +13,11 @@ def test_keyring_reads_old_and_encrypts_with_primary():
     with app.app_context():
         current = encrypt_text("one", "description", "Synthetic")
         assert b"Synthetic" in Fernet(new).decrypt(current.encode())
-        legacy = Fernet(old).encrypt(b'{"record":"one","field":"description","text":"Legacy"}').decode()
+        legacy = (
+            Fernet(old)
+            .encrypt(b'{"record":"one","field":"description","text":"Legacy"}')
+            .decode()
+        )
         assert decrypt_text("one", "description", legacy) == "Legacy"
 
 

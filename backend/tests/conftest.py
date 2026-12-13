@@ -13,9 +13,12 @@ PASSWORD = "a unique testing passphrase"
 @pytest.fixture
 def app(tmp_path, request):
     config = {
-        "TESTING": True, "SECRET_KEY": "test-only-key-not-for-deployment",
+        "TESTING": True,
+        "SECRET_KEY": "test-only-key-not-for-deployment",
         "SQLALCHEMY_DATABASE_URI": f"sqlite:///{(tmp_path / 'identity.db').as_posix()}",
-        "SQLALCHEMY_BINDS": {"cases": f"sqlite:///{(tmp_path / 'cases.db').as_posix()}"},
+        "SQLALCHEMY_BINDS": {
+            "cases": f"sqlite:///{(tmp_path / 'cases.db').as_posix()}"
+        },
         "RATELIMIT_ENABLED": False,
         "CASE_ENCRYPTION_KEY": Fernet.generate_key(),
     }
@@ -24,9 +27,13 @@ def app(tmp_path, request):
     with app.app_context():
         db.create_all()
         for role in ("student", "staff", "admin"):
-            user = User(login=role, full_name=f"Test {role}", role=role,
-                        student_number="S001" if role == "student" else None,
-                        course="Computing" if role == "student" else None)
+            user = User(
+                login=role,
+                full_name=f"Test {role}",
+                role=role,
+                student_number="S001" if role == "student" else None,
+                course="Computing" if role == "student" else None,
+            )
             user.set_password(PASSWORD)
             db.session.add(user)
         db.session.commit()

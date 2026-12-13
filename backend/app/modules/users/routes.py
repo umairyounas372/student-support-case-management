@@ -22,9 +22,15 @@ def access():
 @roles_required("admin")
 def list_users():
     page = page_number(request.args.get("page", 1))
-    users = db.session.scalars(db.select(User).order_by(User.login, User.id).offset((page - 1) * 25).limit(26)).all()
-    return jsonify(items=[services.view(user) for user in users[:25]], page=page,
-                   has_more=len(users) > 25, deletion_enabled=services.deletion_allowed())
+    users = db.session.scalars(
+        db.select(User).order_by(User.login, User.id).offset((page - 1) * 25).limit(26)
+    ).all()
+    return jsonify(
+        items=[services.view(user) for user in users[:25]],
+        page=page,
+        has_more=len(users) > 25,
+        deletion_enabled=services.deletion_allowed(),
+    )
 
 
 @users_bp.post("/users")

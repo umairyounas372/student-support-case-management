@@ -20,6 +20,7 @@ audit_bp = Blueprint("audit", __name__)
 @roles_required("admin")
 def detail(source, event_id):
     from .details import event_detail
+
     return jsonify(details=event_detail(source, event_id))
 
 
@@ -32,7 +33,11 @@ def list_events():
     source = request.args.get("source", "all")
     outcome = request.args.get("outcome", "")
     action = request.args.get("action", "")
-    if source not in ("all", "identity", "cases") or outcome not in ("", "success", "denied"):
+    if source not in ("all", "identity", "cases") or outcome not in (
+        "",
+        "success",
+        "denied",
+    ):
         raise InputError("Invalid audit filter.")
     if action and not re.fullmatch(r"[a-z_]{1,60}", action):
         raise InputError("Invalid audit action filter.")
@@ -48,9 +53,26 @@ def list_events():
             query = query.where(model.outcome == outcome)
         if action:
             query = query.where(model.action == action)
-        events = db.session.scalars(query.order_by(model.occurred_at.desc(), model.id.desc()).limit(limit)).all()
-        rows.extend({"id": event.id, "source": label, "occurred_at": timestamp(event.occurred_at),
-                     "actor_id": event.actor_id_snapshot, "target_id": event.target_id_snapshot,
-                     "action": event.action, "outcome": event.outcome} for event in events)
-    rows.sort(key=lambda row: (row["occurred_at"], row["source"], row["id"]), reverse=True)
-    return jsonify(items=rows[(page - 1) * 25:page * 25], page=page, has_more=len(rows) > page * 25)
+        events = db.session.scalars(
+            query.order_by(model.occurred_at.desc(), model.id.desc()).limit(limit)
+        ).all()
+        rows.extend(
+            {
+                "id": event.id,
+                "source": label,
+                "occurred_at": timestamp(event.occurred_at),
+                "actor_id": event.actor_id_snapshot,
+                "target_id": event.target_id_snapshot,
+                "action": event.action,
+                "outcome": event.outcome,
+            }
+            for event in events
+        )
+    rows.sort(
+        key=lambda row: (row["occurred_at"], row["source"], row["id"]), reverse=True
+    )
+    return jsonify(
+        items=rows[(page - 1) * 25 : page * 25],
+        page=page,
+        has_more=len(rows) > page * 25,
+    )

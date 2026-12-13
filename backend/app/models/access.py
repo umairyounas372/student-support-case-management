@@ -15,6 +15,10 @@ class AccessRole(db.Model):
 
 class UserAccess(db.Model):
     __tablename__ = "user_access"
-    user_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id = db.Column(
+        db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     role_id = db.Column(db.String(36), db.ForeignKey("access_roles.id"))
-    permissions = db.Column(db.JSON)  # None inherits; [] explicitly disables all capabilities.
+    permissions = db.Column(
+        db.JSON
+    )  # None inherits; [] explicitly disables all capabilities.

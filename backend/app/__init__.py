@@ -18,9 +18,13 @@ def create_app(config=DevelopmentConfig, overrides=None):
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     if app.config["PRODUCTION"]:
         if not app.config.get("SECRET_KEY") or len(app.config["SECRET_KEY"]) < 32:
-            raise RuntimeError("Production requires a private SECRET_KEY of at least 32 characters.")
+            raise RuntimeError(
+                "Production requires a private SECRET_KEY of at least 32 characters."
+            )
         if app.config["RATELIMIT_STORAGE_URI"] == "memory://":
-            raise RuntimeError("Production requires shared persistent rate-limit storage.")
+            raise RuntimeError(
+                "Production requires shared persistent rate-limit storage."
+            )
     elif not app.config.get("SECRET_KEY"):
         # Persist a development-only key locally instead of committing a shared default.
         key_file = Path(app.instance_path) / ".session-key"
@@ -55,7 +59,9 @@ def create_app(config=DevelopmentConfig, overrides=None):
             raise RuntimeError("Rate-limit check failed.")
     except Exception:
         if app.config["PRODUCTION"]:
-            raise RuntimeError("Production rate-limit storage unavailable; check private service configuration.") from None
+            raise RuntimeError(
+                "Production rate-limit storage unavailable; check private service configuration."
+            ) from None
         raise
     app.before_request(enforce_capability)
     app.register_blueprint(health_bp, url_prefix="/api")

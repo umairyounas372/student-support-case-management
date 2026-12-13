@@ -10,9 +10,17 @@ from limits.errors import StorageError
 from conftest import post, sign_in
 
 
-@pytest.mark.parametrize("path", ["/api/admin/users", "/api/admin/users/unknown/update",
-                                "/api/admin/users/unknown/reset-password", "/api/admin/settings/roles",
-                                "/api/cases/unknown/archive", "/api/cases/unknown/delete"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/admin/users",
+        "/api/admin/users/unknown/update",
+        "/api/admin/users/unknown/reset-password",
+        "/api/admin/settings/roles",
+        "/api/cases/unknown/archive",
+        "/api/cases/unknown/delete",
+    ],
+)
 def test_admin_mutations_reject_missing_csrf(client, path):
     sign_in(client, "admin")
     assert client.post(path, json={}).status_code == 400
@@ -21,10 +29,16 @@ def test_admin_mutations_reject_missing_csrf(client, path):
 def test_oversized_body_host_header_and_safe_unknown_routes(app, client):
     sign_in(client, "student")
     token = client.get("/api/auth/csrf").json["csrf_token"]
-    response = client.post("/api/cases", data=b"x" * (1024 * 1024 + 1),
-                           headers={"X-CSRFToken": token, "Content-Type": "application/json"})
+    response = client.post(
+        "/api/cases",
+        data=b"x" * (1024 * 1024 + 1),
+        headers={"X-CSRFToken": token, "Content-Type": "application/json"},
+    )
     assert response.status_code == 413
-    assert client.get("/api/health", headers={"Host": "attacker.invalid"}).status_code == 400
+    assert (
+        client.get("/api/health", headers={"Host": "attacker.invalid"}).status_code
+        == 400
+    )
     response = client.get("/api/does-not-exist")
     assert response.status_code == 404 and response.is_json
     assert "Traceback" not in response.text and "SECRET_KEY" not in response.text
@@ -42,28 +56,53 @@ def test_maintenance_and_https_refuse_requests_without_redirect(app, client):
 
 def test_same_origin_static_build_csp_and_path_safety(tmp_path):
     (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_text('<html><script src="/assets/app.js"></script></html>', encoding="utf-8")
-    (tmp_path / "assets" / "app.js").write_text("console.log('synthetic')", encoding="utf-8")
-    (tmp_path / "assets" / "private.db").write_text("not downloadable", encoding="utf-8")
-    app = create_app(overrides={"SERVE_FRONTEND": True, "FRONTEND_DIST": str(tmp_path), "RATELIMIT_ENABLED": False})
+    (tmp_path / "index.html").write_text(
+        '<html><script src="/assets/app.js"></script></html>', encoding="utf-8"
+    )
+    (tmp_path / "assets" / "app.js").write_text(
+        "console.log('synthetic')", encoding="utf-8"
+    )
+    (tmp_path / "assets" / "private.db").write_text(
+        "not downloadable", encoding="utf-8"
+    )
+    app = create_app(
+        overrides={
+            "SERVE_FRONTEND": True,
+            "FRONTEND_DIST": str(tmp_path),
+            "RATELIMIT_ENABLED": False,
+        }
+    )
     client = app.test_client()
     index = client.get("/")
     assert index.status_code == 200
     csp = index.headers["Content-Security-Policy"]
-    assert "script-src 'self'" in csp and "unsafe-inline" not in csp and "frame-ancestors 'none'" in csp
+    assert (
+        "script-src 'self'" in csp
+        and "unsafe-inline" not in csp
+        and "frame-ancestors 'none'" in csp
+    )
     assert client.get("/assets/app.js").status_code == 200
-    for path in ("/assets/private.db", "/assets/../../.env", "/instance/identity.db", "/api/unknown"):
+    for path in (
+        "/assets/private.db",
+        "/assets/../../.env",
+        "/instance/identity.db",
+        "/api/unknown",
+    ):
         assert client.get(path).status_code == 404
     assert "camera=()" in index.headers["Permissions-Policy"]
 
 
 def test_untrusted_forwarded_headers_are_ignored(app, client):
     app.config["REQUIRE_HTTPS"] = True
-    assert client.get("/api/health", headers={"X-Forwarded-Proto": "https"}).status_code == 400
+    assert (
+        client.get("/api/health", headers={"X-Forwarded-Proto": "https"}).status_code
+        == 400
+    )
 
 
 def test_explicit_single_proxy_and_https_cookie_flags(app, client):
     from werkzeug.middleware.proxy_fix import ProxyFix
+
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
     app.config.update(REQUIRE_HTTPS=True, SESSION_COOKIE_SECURE=True, PRODUCTION=True)
     headers = {"X-Forwarded-Proto": "https"}
@@ -74,10 +113,13 @@ def test_explicit_single_proxy_and_https_cookie_flags(app, client):
     assert client.get("/api/health", headers=headers).status_code == 200
 
 
-def test_rate_limit_store_failure_is_safe_and_does_not_allow_request(app, client, caplog):
+def test_rate_limit_store_failure_is_safe_and_does_not_allow_request(
+    app, client, caplog
+):
     @app.get("/test-storage-failure")
     def storage_failure():
         raise StorageError(RuntimeError("private-store-password-must-not-appear"))
+
     response = client.get("/test-storage-failure")
     assert response.status_code == 503
     assert "private-store-password" not in response.text

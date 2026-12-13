@@ -16,9 +16,14 @@ def test_simultaneous_status_writes_allow_only_one_version(app):
 
     def update(client):
         barrier.wait(timeout=10)
-        return post(client, f'/api/cases/{case["id"]}/status', {
-            "version": case["version"], "status": "In Progress",
-        }).status_code
+        return post(
+            client,
+            f'/api/cases/{case["id"]}/status',
+            {
+                "version": case["version"],
+                "status": "In Progress",
+            },
+        ).status_code
 
     with ThreadPoolExecutor(max_workers=2) as executor:
         statuses = sorted(executor.map(update, (first, second)))
@@ -26,5 +31,14 @@ def test_simultaneous_status_writes_allow_only_one_version(app):
     with app.app_context():
         record = db.session.get(SupportCase, case["id"])
         assert record.version == case["version"] + 1
-        assert db.session.scalar(db.select(db.func.count()).select_from(CaseAuditEvent).where(
-            CaseAuditEvent.target_id_snapshot == case["id"], CaseAuditEvent.action == "case_status_changed")) == 1
+        assert (
+            db.session.scalar(
+                db.select(db.func.count())
+                .select_from(CaseAuditEvent)
+                .where(
+                    CaseAuditEvent.target_id_snapshot == case["id"],
+                    CaseAuditEvent.action == "case_status_changed",
+                )
+            )
+            == 1
+        )

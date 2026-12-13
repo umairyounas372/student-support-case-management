@@ -22,3 +22,6 @@ This is a working disclosure, not a claim that all work was independently author
 
 
 2026-12-13: At the student's request, ChatGPT/Codex reconciled current requirements/design, deployment guides, STRIDE/compliance mapping, traceability and verification/evaluation documentation. Earlier milestone results were preserved as historical, while later local Playwright success and user-confirmed green CI were distinguished from unperformed manual/production acceptance. The review reran 113 backend tests (94% statement coverage), five readiness tests and offline guardrails; it did not rerun online scans or fetch the remote CI run. This entry records documentation assistance only; completing the full recent AI-use appendix and required APA reference remains a separate delivery task.
+
+
+2026-12-13: At the student's request, ChatGPT/Codex used Black 26.12.0 and Prettier 3.10.2 to expand compact Python, React/JavaScript and CSS into consistently indented source. Python syntax trees were compared before and after formatting and remained identical across 53 files. Formatting configuration, regression verification and a source-only copy script were provided. No authorship claim or historical assistance entry was removed.

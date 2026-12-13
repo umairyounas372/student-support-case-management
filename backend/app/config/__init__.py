@@ -35,10 +35,20 @@ class ProductionConfig(DevelopmentConfig):
     PRODUCTION = True
     SESSION_COOKIE_SECURE = True
     RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
-    RATELIMIT_STORAGE_OPTIONS = {"socket_connect_timeout": 2, "socket_timeout": 2, "wrap_exceptions": True}
+    RATELIMIT_STORAGE_OPTIONS = {
+        "socket_connect_timeout": 2,
+        "socket_timeout": 2,
+        "wrap_exceptions": True,
+    }
     RATELIMIT_SWALLOW_ERRORS = False
     RATELIMIT_IN_MEMORY_FALLBACK_ENABLED = False
-    TRUSTED_HOSTS = [item.strip() for item in os.environ.get("APP_TRUSTED_HOSTS", "localhost,127.0.0.1").split(",") if item.strip()]
+    TRUSTED_HOSTS = [
+        item.strip()
+        for item in os.environ.get("APP_TRUSTED_HOSTS", "localhost,127.0.0.1").split(
+            ","
+        )
+        if item.strip()
+    ]
     SERVE_FRONTEND = True
     REQUIRE_HTTPS = True
     # Only enable when Waitress listens on loopback behind the documented single proxy.

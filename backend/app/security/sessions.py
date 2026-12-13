@@ -26,18 +26,27 @@ def enforce_session():
     user = current_user
     now = time.time()
     started, last = session.get("started_at"), session.get("last_seen")
-    invalid = (not user.is_authenticated or not user.is_active
-               or session.get("security_version") != user.security_version
-               or not isinstance(started, (float, int)) or not isinstance(last, (float, int)))
+    invalid = (
+        not user.is_authenticated
+        or not user.is_active
+        or session.get("security_version") != user.security_version
+        or not isinstance(started, (float, int))
+        or not isinstance(last, (float, int))
+    )
     if not invalid:
-        invalid = (now - started > current_app.config["SESSION_ABSOLUTE_SECONDS"]
-                   or now - last > current_app.config["SESSION_IDLE_SECONDS"])
+        invalid = (
+            now - started > current_app.config["SESSION_ABSOLUTE_SECONDS"]
+            or now - last > current_app.config["SESSION_IDLE_SECONDS"]
+        )
     if invalid:
         session.clear()
         return jsonify(error="Your session ended. Please sign in again."), 401
     session["last_seen"] = now
     if user.must_change_password and request.endpoint not in {
-        "auth.me", "auth.logout", "auth.change_password", "auth.csrf_token",
+        "auth.me",
+        "auth.logout",
+        "auth.change_password",
+        "auth.csrf_token",
     }:
         return jsonify(error="Change your temporary password before continuing."), 403
     return None
@@ -51,9 +60,12 @@ def roles_required(*roles):
                 return unauthorised()
             if current_user.role not in roles:
                 from ..modules.auth.services import audit
+
                 audit("permission_denied", actor_id=current_user.id, outcome="denied")
                 db.session.commit()
                 return jsonify(error="You do not have permission for this action."), 403
             return view(*args, **kwargs)
+
         return wrapped
+
     return decorate

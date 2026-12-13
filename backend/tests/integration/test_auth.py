@@ -14,8 +14,18 @@ from conftest import PASSWORD, post, sign_in
 def test_anonymous_access_and_csrf(client):
     assert client.get("/api/auth/me").status_code == 401
     assert client.get("/api/admin/access").status_code == 401
-    assert client.post("/api/auth/login", json={"login": "student", "password": PASSWORD}).status_code == 400
-    assert client.post("/api/auth/login", json={}, headers={"X-CSRFToken": "forged"}).status_code == 400
+    assert (
+        client.post(
+            "/api/auth/login", json={"login": "student", "password": PASSWORD}
+        ).status_code
+        == 400
+    )
+    assert (
+        client.post(
+            "/api/auth/login", json={}, headers={"X-CSRFToken": "forged"}
+        ).status_code
+        == 400
+    )
 
 
 @pytest.mark.parametrize("role", ["student", "staff", "admin"])
@@ -25,7 +35,9 @@ def test_login_profile_and_role_boundary(client, role):
     assert response.json["user"]["role"] == role
     assert "password_hash" not in response.json["user"]
     assert client.get("/api/auth/me").json["user"]["role"] == role
-    assert client.get("/api/admin/access").status_code == (200 if role == "admin" else 403)
+    assert client.get("/api/admin/access").status_code == (
+        200 if role == "admin" else 403
+    )
 
 
 def test_generic_failure_for_wrong_unknown_inactive(client, app):
@@ -40,7 +52,14 @@ def test_generic_failure_for_wrong_unknown_inactive(client, app):
 
 @pytest.mark.parametrize("extra", [{"role": "admin"}, {"owner_id": "someone-else"}])
 def test_login_rejects_unexpected_fields(client, extra):
-    assert post(client, "/api/auth/login", {"login": "student", "password": PASSWORD, **extra}).status_code == 400
+    assert (
+        post(
+            client,
+            "/api/auth/login",
+            {"login": "student", "password": PASSWORD, **extra},
+        ).status_code
+        == 400
+    )
 
 
 def test_logout_rejects_cookie_replay(client, app):
@@ -65,7 +84,9 @@ def test_existing_session_observes_identity_changes(client, app, change):
         else:
             user.role = "staff"
         db.session.commit()
-    assert client.get("/api/admin/access").status_code == (403 if change == "role" else 401)
+    assert client.get("/api/admin/access").status_code == (
+        403 if change == "role" else 401
+    )
 
 
 @pytest.mark.parametrize("field,age", [("last_seen", 1801), ("started_at", 28801)])
@@ -79,7 +100,9 @@ def test_expiry(client, field, age):
 def test_csrf_rotates_after_login_and_is_required_for_logout(client):
     old = client.get("/api/auth/csrf").json["csrf_token"]
     sign_in(client)
-    assert client.post("/api/auth/logout", headers={"X-CSRFToken": old}).status_code == 400
+    assert (
+        client.post("/api/auth/logout", headers={"X-CSRFToken": old}).status_code == 400
+    )
     assert client.get("/api/auth/me").status_code == 200
 
 
@@ -90,9 +113,14 @@ def test_temporary_password_gate_and_change(client, app):
         db.session.commit()
     assert sign_in(client, "admin").json["user"]["must_change_password"] is True
     assert client.get("/api/admin/access").status_code == 403
-    response = post(client, "/api/auth/change-password", {
-        "current_password": PASSWORD, "new_password": "a different long passphrase",
-    })
+    response = post(
+        client,
+        "/api/auth/change-password",
+        {
+            "current_password": PASSWORD,
+            "new_password": "a different long passphrase",
+        },
+    )
     assert response.status_code == 200
     assert client.get("/api/auth/me").status_code == 401
     assert sign_in(client, "admin", "a different long passphrase").status_code == 200
@@ -114,7 +142,9 @@ def test_password_storage_and_audit_do_not_expose_secrets(client, app):
 def test_throttling_blocks_sixth_failed_account_attempt(app):
     client = app.test_client()
     for _ in range(5):
-        assert sign_in(client, role="rate-limit-user", password="wrong").status_code == 401
+        assert (
+            sign_in(client, role="rate-limit-user", password="wrong").status_code == 401
+        )
     assert sign_in(client, role="rate-limit-user", password="wrong").status_code == 429
 
 
@@ -133,8 +163,18 @@ def test_production_rejects_missing_secret():
 
 def test_cli_validates_and_provisions_account(app):
     runner = app.test_cli_runner()
-    result = runner.invoke(args=["create-user", "--login", "new.staff", "--name", "New Staff", "--role", "staff"],
-                           input=f"{PASSWORD}\n{PASSWORD}\n")
+    result = runner.invoke(
+        args=[
+            "create-user",
+            "--login",
+            "new.staff",
+            "--name",
+            "New Staff",
+            "--role",
+            "staff",
+        ],
+        input=f"{PASSWORD}\n{PASSWORD}\n",
+    )
     assert result.exit_code == 0, result.output
     assert "Created staff account" in result.output
     assert PASSWORD not in result.output

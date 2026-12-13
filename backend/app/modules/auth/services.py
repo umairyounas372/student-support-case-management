@@ -10,8 +10,14 @@ _DUMMY_HASH = generate_password_hash("unused timing comparison value", method="s
 
 
 def audit(action, actor_id=None, target_id=None, outcome="success"):
-    db.session.add(IdentityAuditEvent(action=action, actor_id_snapshot=actor_id,
-                                    target_id_snapshot=target_id, outcome=outcome))
+    db.session.add(
+        IdentityAuditEvent(
+            action=action,
+            actor_id_snapshot=actor_id,
+            target_id_snapshot=target_id,
+            outcome=outcome,
+        )
+    )
 
 
 def authenticate(login, password):
