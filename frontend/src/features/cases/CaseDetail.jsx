@@ -5,6 +5,7 @@ import CaseLifecycle from './CaseLifecycle'
 
 export default function CaseDetail({ caseId, user, transitions, deletionEnabled, onChanged, onDeleted, onExpired }) {
   const [record, setRecord] = useState(null)
+  const [activeTab, setActiveTab] = useState('conversation')
   const [messages, setMessages] = useState({ items: [] })
   const [notes, setNotes] = useState({ items: [] })
   const [staff, setStaff] = useState([])
@@ -64,7 +65,7 @@ export default function CaseDetail({ caseId, user, transitions, deletionEnabled,
   if (loading) return <p role="status">Loading case...</p>
   if (!record) return <p className="error" role="alert">{error || 'Case unavailable.'}</p>
   return <section className="card case-detail" aria-label="Case details">
-    <div className="case-heading"><span className="eyebrow">{record.category}</span><span className="badge">{record.status}</span></div>
+    <div className="case-heading"><span className="eyebrow">{record.category}</span><span className="badge" data-status={record.status}>{record.status}</span></div>
     <h2>Support request</h2><p className="case-id">{record.id}</p>
     <p className="small">{record.student_name && `Student: ${record.student_name} | `}Assigned: {record.assigned_staff_name || 'Not yet assigned'}</p>
     <p className="preserve-text description">{record.description}</p>
@@ -91,8 +92,12 @@ export default function CaseDetail({ caseId, user, transitions, deletionEnabled,
       </form>
     </div>}
     {record.status === 'Closed' && <p className="notice">This case is closed. Staff must reopen it before new messages can be added.</p>}
-    <Timeline title="Conversation" items={messages.items} page={messagePage} hasMore={messages.has_more} onPage={setMessagePage} onSubmit={body => mutate('messages', { body })} disabled={record.archived || record.status === 'Closed' || !user.permissions.includes('messages.write')} busy={busy} />
-    {user.permissions.includes('notes.read') && <Timeline title="Internal staff notes" internal items={notes.items} page={notePage} hasMore={notes.has_more} onPage={setNotePage} onSubmit={body => mutate('notes', { body })} disabled={record.archived || record.status === 'Closed' || !user.permissions.includes('notes.write')} busy={busy} />}
-    {user.role === 'admin' && <CaseLifecycle record={record} busy={busy} deletionEnabled={deletionEnabled} onAction={mutate} />}
+    {user.permissions.includes('notes.read') && <div className="request-tabs conversation-tabs" aria-label="Case conversations">
+      <button aria-pressed={activeTab === 'conversation'} className={activeTab === 'conversation' ? 'tab-current' : ''} onClick={() => setActiveTab('conversation')}>Conversation</button>
+      <button aria-pressed={activeTab === 'notes'} className={activeTab === 'notes' ? 'tab-current' : ''} onClick={() => setActiveTab('notes')}>Internal notes <span className="private-label">Staff only</span></button>
+    </div>}
+    {activeTab === 'conversation' && <Timeline title="Conversation" items={messages.items} page={messagePage} hasMore={messages.has_more} onPage={setMessagePage} onSubmit={body => mutate('messages', { body })} disabled={record.archived || record.status === 'Closed' || !user.permissions.includes('messages.write')} busy={busy} />}
+    {activeTab === 'notes' && user.permissions.includes('notes.read') && <Timeline title="Internal staff notes" internal items={notes.items} page={notePage} hasMore={notes.has_more} onPage={setNotePage} onSubmit={body => mutate('notes', { body })} disabled={record.archived || record.status === 'Closed' || !user.permissions.includes('notes.write')} busy={busy} />}
+    {user.role === 'admin' && <details className="retention-disclosure"><summary>Case retention and archive</summary><CaseLifecycle record={record} busy={busy} deletionEnabled={deletionEnabled} onAction={mutate} /></details>}
   </section>
 }

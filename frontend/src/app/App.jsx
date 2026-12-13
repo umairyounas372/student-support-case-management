@@ -7,6 +7,7 @@ import AccountsPage from '../features/administration/AccountsPage'
 import AuditPage from '../features/administration/AuditPage'
 import SettingsPage from '../features/administration/SettingsPage'
 import ProfileMenu from '../components/ProfileMenu'
+import universityLogo from '../assets/university-logo.webp?no-inline'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -45,13 +46,16 @@ export default function App() {
 
   return <>
     <header className="topbar">
-      <div className="brand"><span className="brand-mark" aria-hidden="true">S</span><span>Student Support<span className="brand-caption">UNIVERSITY SUPPORT PORTAL</span></span></div>
+      <a className="brand" href="#main-content" aria-label="Leeds Trinity University Student Support Case Management System">
+        <img className="university-logo" src={universityLogo} alt="Leeds Trinity University" />
+        <span className="brand-name">Student Support Case Management System</span>
+      </a>
+      {user?.role === 'admin' && !user.must_change_password && <nav className="section-nav" aria-label="Administrator workspace">
+        {[['cases', 'Cases'], ['accounts', 'Accounts'], ['audit', 'Audit activity'], ['settings', 'Settings']].map(([value, label]) => <button key={value} className={section === value ? 'nav-current' : ''} aria-current={section === value ? 'page' : undefined} onClick={() => setSection(value)}>{label}</button>)}
+      </nav>}
       {user && <ProfileMenu key={user.id} user={user} busy={busy} onLogout={logout} />}
     </header>
-    <main>
-      {user?.role === 'admin' && !user.must_change_password && <nav className="section-nav" aria-label="Administrator workspace">
-        {[['cases', 'Cases'], ['accounts', 'Accounts'], ['audit', 'Audit activity'], ['settings', 'Settings']].map(([value, label]) => <button key={value} className={section === value ? '' : 'secondary'} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
-      </nav>}
+    <main id="main-content" tabIndex={-1}>
       {error && <p className="error" role="alert">{error}</p>}
       {loading ? <p role="status">Checking your session…</p> : !user
         ? <LoginPage notice={notice} onLogin={value => { setUser(value); setError(''); setNotice('') }} />
@@ -62,6 +66,6 @@ export default function App() {
               : user.role === 'admin' && section === 'settings' ? <SettingsPage onExpired={expired} />
               : <CaseWorkspace user={user} onExpired={expired} />}
     </main>
-    <footer>Student Support Service <span>Private support. Clear next steps.</span></footer>
+    <footer>Student Support Case Management System <span>Private support. Clear next steps.</span></footer>
   </>
 }

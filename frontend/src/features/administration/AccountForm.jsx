@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PasswordInput from '../../components/PasswordInput'
 
 export default function AccountForm({ account, busy, onSubmit }) {
   const [role, setRole] = useState(account?.role || 'student')
@@ -19,7 +20,7 @@ export default function AccountForm({ account, busy, onSubmit }) {
     {role === 'student' && <><label htmlFor="student-number">Student number</label><input id="student-number" name="student_number" defaultValue={account?.student_number || ''} required maxLength={40} disabled={busy} />
       <label htmlFor="account-course">Course</label><input id="account-course" name="course" defaultValue={account?.course || ''} required maxLength={120} disabled={busy} /></>}
     {account ? <label className="checkbox-label"><input type="checkbox" name="is_active" defaultChecked={account.is_active} disabled={busy} />Account active</label>
-      : <><label htmlFor="temporary-password">Temporary password</label><input id="temporary-password" name="password" type="password" required minLength={15} maxLength={128} autoComplete="new-password" disabled={busy} /><p className="small">15-128 characters. The user must replace this password on first sign-in. Share it through an approved private channel.</p></>}
+      : <><label htmlFor="temporary-password">Temporary password</label><PasswordInput id="temporary-password" name="password" required minLength={15} maxLength={128} autoComplete="new-password" disabled={busy} /><p className="small">15-128 characters. The user must replace this password on first sign-in. Share it through an approved private channel.</p></>}
     <button disabled={busy}>{busy ? 'Saving...' : account ? 'Save account changes' : 'Create account'}</button>
   </form>
 }

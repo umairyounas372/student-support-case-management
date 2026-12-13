@@ -21,8 +21,8 @@ export default function NewCaseForm({ categories, onCreated, onCancel, onExpired
       else setError(failure.message)
     } finally { setBusy(false) }
   }
-  return <section className="card">
-    <h2>Request support</h2><p>Tell the support team what you need. Include only information relevant to your request.</p>
+  return <section className="card request-form">
+    <h2>How can we help?</h2><p>Share only information relevant to your request.</p>
     <form onSubmit={submit} aria-busy={busy}>
       <label htmlFor="category">Support category</label>
       <select id="category" name="category" required disabled={busy} defaultValue="">
